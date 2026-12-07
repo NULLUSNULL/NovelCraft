@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
-import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
@@ -232,6 +231,38 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
       { id: 'sep', divider: true }
     ]
     if (editor && !editable) return items
+    if (editor) {
+      const formatItems: ContextMenuItem[] = [
+        {
+          id: 'bold',
+          label: 'Negrita',
+          icon: <Bold size={13} />,
+          shortcut: 'Ctrl B',
+          action: () => editor.chain().focus().toggleBold().run()
+        },
+        {
+          id: 'italic',
+          label: 'Cursiva',
+          icon: <Italic size={13} />,
+          shortcut: 'Ctrl I',
+          action: () => editor.chain().focus().toggleItalic().run()
+        },
+        {
+          id: 'underline',
+          label: 'Subrayado',
+          icon: <UnderlineIcon size={13} />,
+          shortcut: 'Ctrl U',
+          action: () => editor.chain().focus().toggleUnderline().run()
+        },
+        {
+          id: 'highlight',
+          label: 'Resaltar',
+          icon: <Highlighter size={13} />,
+          action: () => editor.chain().focus().toggleHighlight({ color: '#d7a56855' }).run()
+        }
+      ]
+      items.push(...formatItems, { id: 'fmt-sep', divider: true })
+    }
     if (aiEnabled) {
       const groupOrder: AiActionMeta['group'][] = ['Reescribir', 'Desarrollar', 'Revisar e idear']
       const groupIcons: Record<AiActionMeta['group'], ReactNode> = {
@@ -366,34 +397,6 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
         <div className="toolbar-spacer" />
       </div>
 
-      <BubbleMenu
-        editor={editor}
-        className="bubble-menu"
-        shouldShow={({ state }) => state.selection.from !== state.selection.to}
-      >
-        <button className={editor.isActive('bold') ? 'active' : ''} onClick={() => editor.chain().focus().toggleBold().run()} title="Negrita">
-          <Bold size={13} />
-        </button>
-        <button className={editor.isActive('italic') ? 'active' : ''} onClick={() => editor.chain().focus().toggleItalic().run()} title="Cursiva">
-          <Italic size={13} />
-        </button>
-        <button className={editor.isActive('underline') ? 'active' : ''} onClick={() => editor.chain().focus().toggleUnderline().run()} title="Subrayado">
-          <UnderlineIcon size={13} />
-        </button>
-        <button className={editor.isActive('highlight') ? 'active' : ''} onClick={() => editor.chain().focus().toggleHighlight({ color: '#d7a56855' }).run()} title="Resaltar">
-          <Highlighter size={13} />
-        </button>
-        {aiEnabled && (
-          <>
-            <span className="bubble-sep" />
-            <button className="bubble-ai" onClick={() => onAiRequest('improve')}>
-              <Sparkles size={12} />
-              IA
-            </button>
-          </>
-        )}
-      </BubbleMenu>
-
       <div
         className="editor-paper"
         style={{ fontSize: `${fontSize}px` }}
@@ -465,7 +468,7 @@ export function AiActionDialog({
   const settings = useAppStore((state) => state.settings)
   const pushToast = useAppStore((state) => state.pushToast)
   const setSettingsOpen = useAppStore((state) => state.setSettingsOpen)
-  const selectedAction = action
+  const [selectedAction, setSelectedAction] = useState(action)
   const [customInstruction, setCustomInstruction] = useState('')
   const [extraInstruction, setExtraInstruction] = useState('')
   const [result, setResult] = useState('')
@@ -569,7 +572,28 @@ export function AiActionDialog({
         <div className="ai-dialog-options">
           <div className="field">
             <label className="field-label">Acción</label>
-            <div className="ai-action-name">{actionMeta?.label || 'Instrucción personalizada'}</div>
+            <select
+              className="select"
+              value={selectedAction}
+              onChange={(event) => {
+                setSelectedAction(event.target.value)
+                setResult('')
+                setError('')
+              }}
+            >
+              {(['Reescribir', 'Desarrollar', 'Revisar e idear'] as AiActionMeta['group'][]).map((group) => (
+                <optgroup key={group} label={group}>
+                  {Object.entries(AI_ACTION_PROMPTS)
+                    .filter(([, meta]) => meta.group === group)
+                    .map(([key, meta]) => (
+                      <option key={key} value={key}>
+                        {meta.label}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+              <option value="custom">Instrucción personalizada…</option>
+            </select>
             <span className="field-hint">{actionMeta?.instruction || 'Describe qué quieres que haga la IA con el fragmento.'}</span>
           </div>
           {isCustom && (

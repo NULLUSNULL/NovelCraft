@@ -280,6 +280,7 @@ export function ProjectManager() {
   const [query, setQuery] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [maximized, setMaximized] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
   const [editing, setEditing] = useState<Project | null>(null)
   const [deleting, setDeleting] = useState<LibraryEntry | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; entry: LibraryEntry } | null>(null)
@@ -293,6 +294,10 @@ export function ProjectManager() {
       setMenu(null)
     }
   }, [open])
+
+  useEffect(() => {
+    return window.novelcraft.onFullscreenChange(setFullscreen)
+  }, [])
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase()
@@ -364,7 +369,7 @@ export function ProjectManager() {
   return (
     <div className="project-manager" data-testid="project-manager">
       <div className="project-manager-glow" />
-      <header className="library-header">
+      <header className={`library-header ${appInfo?.platform === 'darwin' ? 'platform-darwin' : ''} ${fullscreen ? 'fullscreen' : ''}`}>
         <div className="library-brand">
           <AppIcon className="brand-mark lg" />
           <div>
@@ -373,10 +378,6 @@ export function ProjectManager() {
           </div>
         </div>
         <div className="library-header-actions">
-          <button className="btn" onClick={() => void demoAction()} disabled={creatingDemo}>
-            {creatingDemo ? <Loader2 size={14} style={{ animation: 'spin 800ms linear infinite' }} /> : <Sparkles size={14} />}
-            Proyecto de ejemplo
-          </button>
           <button className="btn" onClick={() => void importAction()} disabled={importing}>
             {importing ? <Loader2 size={14} style={{ animation: 'spin 800ms linear infinite' }} /> : <Import size={14} />}
             Importar

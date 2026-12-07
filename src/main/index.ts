@@ -172,7 +172,7 @@ function createWindow(): void {
     show: false,
     frame: isMac,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
-    trafficLightPosition: isMac ? { x: 18, y: 17 } : undefined,
+    trafficLightPosition: isMac ? { x: 18, y: 14 } : undefined,
     backgroundColor: '#0e0f12',
     title: 'NovelCraft',
     icon: windowIcon(),

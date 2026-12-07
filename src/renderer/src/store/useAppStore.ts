@@ -17,7 +17,8 @@ import type {
   PlotEdge,
   Project,
   ProjectUpdateInput,
-  WorldItem
+  WorldItem,
+  WorldEvent
 } from '@shared/types'
 import { MANUSCRIPT_ID, RESEARCH_ID } from '@shared/types'
 import { DEFAULT_SETTINGS } from '@shared/defaults'
@@ -34,7 +35,7 @@ import {
   makeId,
   nowIso
 } from '@shared/project'
-import { emptyCharacter, emptyItem, emptyLocation, emptyPlot, emptyPlotEdge } from '../lib/factories'
+import { emptyCharacter, emptyEvent, emptyItem, emptyLocation, emptyPlot, emptyPlotEdge } from '../lib/factories'
 
 export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 export type ToastTone = 'info' | 'success' | 'error'
@@ -131,6 +132,9 @@ interface AppState {
   addItem: () => void
   updateItem: (id: ID, patch: Partial<WorldItem>) => void
   deleteItem: (id: ID) => void
+  addEvent: () => void
+  updateEvent: (id: ID, patch: Partial<WorldEvent>) => void
+  deleteEvent: (id: ID) => void
   addPlot: () => void
   updatePlot: (id: ID, patch: Partial<Plot>) => void
   deletePlot: (id: ID) => void
@@ -180,6 +184,13 @@ function reindexSiblings(project: Draft<Project>, parentId: ID): void {
   })
 }
 
+function codexList(project: Project, kind: EntityKind): Array<{ id: ID }> {
+  if (kind === 'character') return project.characters
+  if (kind === 'location') return project.locations
+  if (kind === 'event') return project.events
+  return project.items
+}
+
 function ensureSelectionAfterDelete(state: Draft<AppState>, project: Draft<Project>): void {
   if (state.selectedDocumentId && !project.nodes[state.selectedDocumentId]) {
     state.selectedDocumentId = selectFallbackDocument(project as Project)
@@ -195,7 +206,9 @@ function ensureSelectionAfterDelete(state: Draft<AppState>, project: Draft<Proje
       (state.selectedEntity.kind === 'location' &&
         project.locations.some((entity) => entity.id === state.selectedEntity?.id)) ||
       (state.selectedEntity.kind === 'item' &&
-        project.items.some((entity) => entity.id === state.selectedEntity?.id))
+        project.items.some((entity) => entity.id === state.selectedEntity?.id)) ||
+      (state.selectedEntity.kind === 'event' &&
+        project.events.some((entity) => entity.id === state.selectedEntity?.id))
     if (!exists) state.selectedEntity = null
   }
 }
@@ -409,7 +422,7 @@ export const useAppStore = create<AppState>()(
         state.focusMode = false
         if (view === 'codex' && !state.selectedEntity && state.project) {
           const preferred = state.codexCategory
-          const list = preferred === 'character' ? state.project.characters : preferred === 'location' ? state.project.locations : state.project.items
+          const list = codexList(state.project, preferred)
           const first = list[0]
           if (first) state.selectedEntity = { kind: preferred, id: first.id }
         }
@@ -462,7 +475,7 @@ export const useAppStore = create<AppState>()(
       set((state) => {
         state.codexCategory = kind
         if (!state.project) return
-        const list = kind === 'character' ? state.project.characters : kind === 'location' ? state.project.locations : state.project.items
+        const list = codexList(state.project, kind)
         state.selectedEntity = list[0] ? { kind, id: list[0].id } : null
         state.view = 'codex'
       })
@@ -907,6 +920,37 @@ export const useAppStore = create<AppState>()(
       })
     },
 
+    addEvent: () => {
+      const event = emptyEvent()
+      set((state) => {
+        if (!state.project) return
+        state.project.events.unshift(event)
+        state.selectedEntity = { kind: 'event', id: event.id }
+        state.codexCategory = 'event'
+        state.selectedDocumentId = ''
+        state.view = 'codex'
+        setDirtyState(state)
+      })
+    },
+
+    updateEvent: (id, patch) => {
+      get().mutateProject((project) => {
+        const event = project.events.find((entity) => entity.id === id)
+        if (!event) return
+        Object.assign(event, patch)
+        event.updatedAt = nowIso()
+      })
+    },
+
+    deleteEvent: (id) => {
+      set((state) => {
+        if (!state.project) return
+        state.project.events = state.project.events.filter((entity) => entity.id !== id)
+        ensureSelectionAfterDelete(state, state.project)
+        setDirtyState(state)
+      })
+    },
+
     addPlot: () => {
       const plot = emptyPlot(get().project?.plots.length || 0)
       set((state) => {
@@ -1105,6 +1149,7 @@ export function useProjectStats() {
       characters: 0,
       locations: 0,
       items: 0,
+      events: 0,
       plots: 0,
       progress: 0,
       averageSceneWords: 0
@@ -1122,6 +1167,7 @@ export function useProjectStats() {
     characters: project.characters.length,
     locations: project.locations.length,
     items: project.items.length,
+    events: project.events.length,
     plots: project.plots.length,
     progress: project.wordGoal > 0 ? Math.min(100, Math.round((words / project.wordGoal) * 100)) : 0,
     averageSceneWords: scenes ? Math.round(words / scenes) : 0

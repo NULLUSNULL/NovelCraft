@@ -4,6 +4,7 @@ import {
   ArrowDown,
   BookOpen,
   BookUp,
+  CalendarClock,
   Clock3,
   FilePlus2,
   FileText,
@@ -380,6 +381,20 @@ export function CommandPalette() {
           keywords: item.tags.join(' '),
           action: () => {
             store.selectEntity('item', item.id)
+            close()
+          }
+        })
+      }
+      for (const event of project.events) {
+        commandsList.push({
+          id: `event-${event.id}`,
+          label: event.name,
+          sub: event.when ? `Suceso · ${event.when}` : 'Suceso',
+          group: 'Codex',
+          icon: <CalendarClock size={15} />,
+          keywords: event.tags.join(' '),
+          action: () => {
+            store.selectEntity('event', event.id)
             close()
           }
         })

@@ -1,4 +1,4 @@
-import type { Character, Location, Plot, PlotEdge, WorldItem } from '@shared/types'
+import type { Character, Location, Plot, PlotEdge, WorldEvent, WorldItem } from '@shared/types'
 import { makeId, nowIso } from '@shared/project'
 import { COVER_COLORS } from '@shared/defaults'
 
@@ -62,6 +62,29 @@ export function emptyItem(name = 'Nuevo ítem'): WorldItem {
     locationId: '',
     color: COLORS[Math.floor(Math.random() * COLORS.length)],
     image: '',
+    tags: [],
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+}
+
+export function emptyEvent(name = 'Nuevo suceso'): WorldEvent {
+  const timestamp = nowIso()
+  return {
+    id: makeId('event'),
+    name,
+    type: 'otro',
+    importance: 'notable',
+    when: '',
+    duration: '',
+    placeId: '',
+    participantIds: [],
+    summary: '',
+    cause: '',
+    consequences: '',
+    pov: '',
+    status: 'planeado',
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
     tags: [],
     createdAt: timestamp,
     updatedAt: timestamp

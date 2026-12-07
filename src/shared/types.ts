@@ -10,7 +10,7 @@ export type ChapterKind = 'chapter' | 'prologue' | 'epilogue' | 'special'
 export type SceneStatus = 'idea' | 'outline' | 'draft' | 'revised' | 'final'
 export type PlotType = 'principal' | 'secundaria' | 'romance' | 'misterio' | 'conflicto' | 'tema'
 export type PlotStatus = 'latente' | 'activa' | 'resuelta' | 'abandonada'
-export type EntityKind = 'character' | 'location' | 'item'
+export type EntityKind = 'character' | 'location' | 'item' | 'event'
 export type AppView = 'write' | 'codex' | 'plots' | 'publish'
 export type ThemeMode = 'dark' | 'light' | 'sepia' | 'system'
 export type AccentColor = 'amber' | 'rose' | 'sage' | 'ocean' | 'violet' | 'graphite'
@@ -107,6 +107,40 @@ export interface WorldItem {
   updatedAt: string
 }
 
+export type EventType =
+  | 'batalla'
+  | 'muerte'
+  | 'revelacion'
+  | 'viaje'
+  | 'politico'
+  | 'romance'
+  | 'catastrofe'
+  | 'ritual'
+  | 'encuentro'
+  | 'otro'
+
+export type EventImportance = 'menor' | 'notable' | 'mayor' | 'clave'
+
+export interface WorldEvent {
+  id: ID
+  name: string
+  type: EventType
+  importance: EventImportance
+  when: string
+  duration: string
+  placeId: ID | ''
+  participantIds: ID[]
+  summary: string
+  cause: string
+  consequences: string
+  pov: string
+  status: 'planeado' | 'escrito' | 'descartado'
+  color: string
+  tags: string[]
+  createdAt: string
+  updatedAt: string
+}
+
 export interface Plot {
   id: ID
   title: string
@@ -157,6 +191,7 @@ export interface Project {
   characters: Character[]
   locations: Location[]
   items: WorldItem[]
+  events: WorldEvent[]
   plots: Plot[]
   plotEdges: PlotEdge[]
   trash: TrashEntry[]

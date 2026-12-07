@@ -76,7 +76,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     body: {
       es: [
         'Dentro de un proyecto, la ventana se organiza en cuatro zonas: la barra lateral izquierda (rail) cambia de vista; el árbol de documentos enumera capítulos, escenas y notas; el centro es el editor; y el panel derecho (inspector) muestra los detalles de lo seleccionado.',
-        'Las vistas del rail son: Escribir (manuscrito y panel general), Códex (personajes, lugares y objetos), Tramas (tablero narrativo) y Publicar (exportación). También puedes saltar con Alt + 1 a 4.',
+        'Las vistas del rail son: Escribir (manuscrito y panel general), Códex (personajes, lugares, objetos y sucesos), Tramas (tablero narrativo) y Publicar (exportación). También puedes saltar con Alt + 1 a 4.',
         'La barra de título central tiene la paleta de comandos (Ctrl + K o clic en "Buscar o ejecutar un comando"), desde la que puedes lanzar cualquier acción escribiendo unas letras: abrir proyectos, crear escenas, cambiar de vista, ajustes, etc.',
         'El modo concentración (Ctrl + Shift + F) oculta paneles laterales para escribir sin distracciones; repite el atajo para volver.'
       ],
@@ -132,17 +132,19 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: 'codex',
     icon: 'users',
-    title: { es: 'Códex: personajes, lugares y objetos', en: 'Codex: characters, locations and items' },
+    title: { es: 'Códex: personajes, lugares, objetos y sucesos', en: 'Codex: characters, locations, items and events' },
     body: {
       es: [
         'El códex es la biblia de tu historia. En Personajes registrarás nombre, rol, edad, pronombres, ocupación, apariencia, personalidad, motivación, objetivo, conflicto, trasfondo, arco, secretos, voz y relaciones con otros personajes, además de un color y etiquetas propias.',
         'En Lugares documentas tipo, descripción, atmósfera, historia e importancia narrativa; en Objetos, su origen, significado y el personaje que lo porta actualmente. Cada ficha admite imagen y color.',
+        'En Sucesos registras los acontecimientos de la historia: tipo (batalla, muerte, revelación, viaje, político, romance, catástrofe, ritual, encuentro u otro), importancia narrativa (menor, notable, mayor o clave), cuándo ocurre, duración, ubicación, participantes, punto de vista, causa, consecuencias y estado (planeado, escrito o descartado).',
         'La magia está en el enlace con las escenas: al asignar punto de vista, lugar, personajes u objetos en el inspector de una escena, la ficha correspondiente muestra en qué capítulos aparece, y al revés.',
         'Las etiquetas de cada ficha permiten filtrar y agrupar: por ejemplo "protagonista", "antagonista", "act 2" o "revisar".'
       ],
       en: [
         'The codex is your story bible. In Characters you record name, role, age, pronouns, occupation, appearance, personality, motivation, goal, conflict, backstory, arc, secrets, voice and relationships with other characters, plus a color and tags.',
         'In Locations you document type, description, atmosphere, history and narrative significance; in Items, their origin, meaning and the character currently holding them. Every card supports an image and color.',
+        'In Events you record the story beats: type (battle, death, revelation, journey, political, romance, catastrophe, ritual, encounter or other), narrative importance (minor, notable, major or key), when it happens, duration, location, participants, point of view, cause, consequences and status (planned, written or discarded).',
         'The magic is in the scene link: assigning point of view, location, characters or items in a scene inspector makes the corresponding card show which chapters it appears in, and the other way around.',
         'Tags on every card allow filtering and grouping: e.g. "protagonist", "antagonist", "act 2" or "needs review".'
       ]

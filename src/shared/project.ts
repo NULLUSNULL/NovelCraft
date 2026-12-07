@@ -9,6 +9,7 @@ import type {
   Plot,
   Project,
   SceneStatus,
+  WorldEvent,
   WorldItem
 } from './types'
 import { MANUSCRIPT_ID, RESEARCH_ID } from './types'
@@ -122,6 +123,7 @@ export function createProject(input: CreateProjectInput): Project {
     characters: [],
     locations: [],
     items: [],
+    events: [],
     plots: [],
     plotEdges: [],
     trash: []
@@ -211,6 +213,7 @@ export function getProjectStats(project: Project): {
   characters: number
   locations: number
   items: number
+  events: number
   plots: number
   progress: number
   averageSceneWords: number
@@ -227,6 +230,7 @@ export function getProjectStats(project: Project): {
     characters: project.characters.length,
     locations: project.locations.length,
     items: project.items.length,
+    events: project.events.length,
     plots: project.plots.length,
     progress: project.wordGoal > 0 ? Math.min(100, Math.round((words / project.wordGoal) * 100)) : 0,
     averageSceneWords: scenes.length ? Math.round(words / scenes.length) : 0
@@ -257,7 +261,7 @@ export function descendantDocumentIds(project: Project, parentId: ID): ID[] {
 
 export function projectEntities(project: Project): Array<{
   id: ID
-  kind: 'character' | 'location' | 'item' | 'plot'
+  kind: 'character' | 'location' | 'item' | 'event' | 'plot'
   name: string
   detail: string
 }> {
@@ -279,6 +283,12 @@ export function projectEntities(project: Project): Array<{
       kind: 'item' as const,
       name: item.name,
       detail: item.type || 'Ítem'
+    })),
+    ...project.events.map((event) => ({
+      id: event.id,
+      kind: 'event' as const,
+      name: event.name,
+      detail: event.when || 'Suceso'
     })),
     ...project.plots.map((plot) => ({
       id: plot.id,
@@ -344,6 +354,16 @@ export function buildProjectContext(
       parts.push(
         `ÍTEMS:\n${project.items
           .map((item) => `- ${item.name} (${item.type || 'objeto'}): ${item.description || '—'}`)
+          .join('\n')}`
+      )
+    }
+    if (project.events.length) {
+      parts.push(
+        `SUCESOS:\n${project.events
+          .map(
+            (event) =>
+              `- ${event.name} (${event.type}, ${event.when || 'sin fecha'}): ${event.summary || '—'} Consecuencias: ${event.consequences || '—'}`
+          )
           .join('\n')}`
       )
     }
@@ -802,6 +822,70 @@ export function createDemoProject(): Project {
   })
 
   scene2.plotIds = []
+  const eventIncendio: WorldEvent = {
+    id: makeId('event'),
+    name: 'El incendio del taller',
+    type: 'catastrofe',
+    importance: 'clave',
+    when: 'Hace doce años, la noche de la última campanada',
+    duration: 'Una noche',
+    placeId: locationCiudad.id,
+    participantIds: [characterValeria.id, characterInes.id],
+    summary:
+      'El taller de relojería de la madre de Valeria arde hasta los cimientos. Valeria sobrevive sin recordar nada de esa noche, y la ciudad archiva el suceso como un accidente sin causa.',
+    cause: 'Un ajuste de cuentas del archivo de la ciudad con la familia Solís, disfrazado de accidente.',
+    consequences:
+      'Valeria pierde doce años de memoria; hereda el oficio y la obsesión por los mecanismos; Inés guarda la única copia del registro real.',
+    pov: 'Valeria Solís (narrado desde el vacío del recuerdo)',
+    status: 'escrito',
+    color: '#c87960',
+    tags: ['inciting incident', 'memoria', 'pasado'],
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+  const eventReloj: WorldEvent = {
+    id: makeId('event'),
+    name: 'Valeria recibe el Reloj de las Mareas',
+    type: 'encuentro',
+    importance: 'mayor',
+    when: 'Capítulo 1, otoño',
+    duration: 'Una tarde',
+    placeId: locationCafe.id,
+    participantIds: [characterValeria.id, characterTomas.id],
+    summary:
+      'Tomás deja sobre la mesa del café un reloj de doble esfera que no debería existir: es el que su madre destruyó la noche del incendio.',
+    cause: 'Tomás lleva meses siguiendo el rastro de las piezas que aparecieron en el mercado del puerto.',
+    consequences:
+      'Valeria acepta repararlo y descubre que el reloj devuelve recuerdos a cambio de otros: arranca la trama principal.',
+    pov: 'Valeria Solís',
+    status: 'escrito',
+    color: '#d7a568',
+    tags: ['detonante', 'artefacto', 'acto 1'],
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+  const eventRevelacion: WorldEvent = {
+    id: makeId('event'),
+    name: 'La cronista revela el archivo',
+    type: 'revelacion',
+    importance: 'clave',
+    when: 'Capítulo 3, invierno',
+    duration: 'Una madrugada',
+    placeId: locationJardin.id,
+    participantIds: [characterValeria.id, characterInes.id],
+    summary:
+      'Inés confiesa que nunca ha olvidado nada y muestra a Valeria el archivo donde la ciudad guarda las memorias que decidió borrar, incluida la suya.',
+    cause: 'Valeria repara el reloj lo suficiente para que el archivo detecte su firma.',
+    consequences:
+      'Valeria descubre que ella misma pidió el borrado; el conflicto pasa de recuperar el pasado a decidir qué hacer con él.',
+    pov: 'Valeria Solís',
+    status: 'planeado',
+    color: '#a586b4',
+    tags: ['giro', 'acto 2', 'secreto'],
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+
   const plotMain: Plot = {
     id: makeId('plot'),
     title: 'La memoria robada',
@@ -933,6 +1017,7 @@ export function createDemoProject(): Project {
     characters: [characterValeria, characterTomas, characterInes],
     locations: [locationCiudad, locationJardin, locationCafe],
     items: [itemReloj, itemMapa, itemCuaderno],
+    events: [eventIncendio, eventReloj, eventRevelacion],
     plots: [plotMain, plotRomance, plotOrder],
     plotEdges: [edge1, edge2, edge3],
     trash: []

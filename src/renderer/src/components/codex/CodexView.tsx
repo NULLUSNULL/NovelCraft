@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
+  CalendarClock,
   MapPin,
   Package,
   Plus,
@@ -11,7 +12,7 @@ import {
   UsersRound,
   X
 } from 'lucide-react'
-import type { Character, CharacterRelationship, Location, WorldItem } from '@shared/types'
+import type { Character, CharacterRelationship, Location, WorldEvent, WorldItem } from '@shared/types'
 import {
   formatNumber,
   getStatusLabel,
@@ -24,6 +25,26 @@ import {
 import { useAppStore } from '../../store/useAppStore'
 import { ColorPicker, EmptyPanel, Field, ImageUpload, MultiSelect, TagInput } from '../ui/Form'
 import { ConfirmDialog } from '../ui/Modal'
+
+const EVENT_TYPE_LABELS: Record<WorldEvent['type'], string> = {
+  batalla: 'Batalla',
+  muerte: 'Muerte',
+  revelacion: 'Revelación',
+  viaje: 'Viaje',
+  politico: 'Político',
+  romance: 'Romance',
+  catastrofe: 'Catástrofe',
+  ritual: 'Ritual',
+  encuentro: 'Encuentro',
+  otro: 'Otro'
+}
+
+const EVENT_IMPORTANCE_LABELS: Record<WorldEvent['importance'], string> = {
+  menor: 'Menor',
+  notable: 'Notable',
+  mayor: 'Mayor',
+  clave: 'Clave'
+}
 
 function SectionCard({
   title,
@@ -87,6 +108,9 @@ export function CodexView() {
   const addCharacter = useAppStore((state) => state.addCharacter)
   const addLocation = useAppStore((state) => state.addLocation)
   const addItem = useAppStore((state) => state.addItem)
+  const updateEvent = useAppStore((state) => state.updateEvent)
+  const deleteEvent = useAppStore((state) => state.deleteEvent)
+  const addEvent = useAppStore((state) => state.addEvent)
   const selectDocument = useAppStore((state) => state.selectDocument)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
@@ -111,6 +135,13 @@ export function CodexView() {
         : undefined,
     [project, selectedEntity]
   )
+  const event = useMemo(
+    () =>
+      selectedEntity?.kind === 'event'
+        ? project?.events.find((entity) => entity.id === selectedEntity.id)
+        : undefined,
+    [project, selectedEntity]
+  )
 
   if (!project) return null
 
@@ -129,23 +160,24 @@ export function CodexView() {
     if (character) deleteCharacter(character.id)
     else if (location) deleteLocation(location.id)
     else if (item) deleteItem(item.id)
+    else if (event) deleteEvent(event.id)
   }
 
-  if (!character && !location && !item) {
-    const labels = { character: 'personajes', location: 'ubicaciones', item: 'ítems' }
+  if (!character && !location && !item && !event) {
+    const labels = { character: 'personajes', location: 'ubicaciones', item: 'ítems', event: 'sucesos' }
     return (
       <div className="view">
         <EmptyPanel
-          icon={category === 'character' ? <UsersRound size={27} /> : category === 'location' ? <MapPin size={27} /> : <Package size={27} />}
+          icon={category === 'character' ? <UsersRound size={27} /> : category === 'location' ? <MapPin size={27} /> : category === 'event' ? <CalendarClock size={27} /> : <Package size={27} />}
           title={`Sin ${labels[category]}`}
           description="Crea fichas ricas en metadatos para que cada elemento de tu historia tenga coherencia y profundidad."
           action={
             <button
               className="btn btn-primary"
-              onClick={() => (category === 'character' ? addCharacter() : category === 'location' ? addLocation() : addItem())}
+              onClick={() => (category === 'character' ? addCharacter() : category === 'location' ? addLocation() : category === 'event' ? addEvent() : addItem())}
             >
               <Plus size={14} />
-              Crear {category === 'character' ? 'personaje' : category === 'location' ? 'ubicación' : 'ítem'}
+              Crear {category === 'character' ? 'personaje' : category === 'location' ? 'ubicación' : category === 'event' ? 'suceso' : 'ítem'}
             </button>
           }
         />
@@ -443,6 +475,149 @@ export function CodexView() {
           title="Eliminar ubicación"
           message={`Se eliminará «${location.name}» y se desvinculará de las escenas e ítems.`}
           confirmLabel="Eliminar ubicación"
+          danger
+        />
+      </div>
+    )
+  }
+
+  if (event) {
+    const currentEvent = event as WorldEvent
+    const placeOptions = project.locations.map((entity) => ({ id: entity.id, label: entity.name, sub: entity.type, color: entity.color }))
+    const participantOptions = project.characters.map((entity) => ({ id: entity.id, label: entity.name, sub: entity.role, color: entity.color }))
+    const place = project.locations.find((entity) => entity.id === currentEvent.placeId)
+    const participants = project.characters.filter((entity) => currentEvent.participantIds.includes(entity.id))
+
+    return (
+      <div className="view">
+        <div className="entity-page">
+          <header className="entity-page-head">
+            <div className="entity-page-identity">
+              <div className="brand-mark lg" style={{ background: currentEvent.color }}>
+                <CalendarClock size={20} />
+              </div>
+              <div className="grow">
+                <div className="entity-eyebrow">
+                  <CalendarClock size={12} />
+                  Suceso
+                  <span className="entity-eyebrow-dot" />
+                  {EVENT_TYPE_LABELS[currentEvent.type]}
+                  <span className="entity-eyebrow-dot" />
+                  {EVENT_IMPORTANCE_LABELS[currentEvent.importance]}
+                </div>
+                <input
+                  className="entity-title-input"
+                  value={currentEvent.name}
+                  onChange={(changed) => updateEvent(currentEvent.id, { name: changed.target.value })}
+                  aria-label="Nombre del suceso"
+                />
+                <div className="entity-header-tags">
+                  {currentEvent.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
+                </div>
+              </div>
+            </div>
+            <div className="row">
+              <button className="btn sm" onClick={() => addEvent()}><Plus size={13} />Nuevo</button>
+              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title="Eliminar suceso"><Trash2 size={15} /></button>
+            </div>
+          </header>
+          <div className="entity-layout">
+            <div className="entity-main-column">
+              <SectionCard title="Qué ocurre" icon={<CalendarClock size={14} />}>
+                <div className="field-row">
+                  <Field label="Nombre del suceso">
+                    <input className="input" value={currentEvent.name} onChange={(changed) => updateEvent(currentEvent.id, { name: changed.target.value })} />
+                  </Field>
+                  <Field label="Tipo de suceso">
+                    <select className="input" value={currentEvent.type} onChange={(changed) => updateEvent(currentEvent.id, { type: changed.target.value as WorldEvent['type'] })}>
+                      {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <div className="field-row">
+                  <Field label="Importancia narrativa">
+                    <select className="input" value={currentEvent.importance} onChange={(changed) => updateEvent(currentEvent.id, { importance: changed.target.value as WorldEvent['importance'] })}>
+                      {Object.entries(EVENT_IMPORTANCE_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Estado">
+                    <select className="input" value={currentEvent.status} onChange={(changed) => updateEvent(currentEvent.id, { status: changed.target.value as WorldEvent['status'] })}>
+                      <option value="planeado">Planeado</option>
+                      <option value="escrito">Escrito</option>
+                      <option value="descartado">Descartado</option>
+                    </select>
+                  </Field>
+                </div>
+                <Field label="Resumen">
+                  <textarea className="textarea" value={currentEvent.summary} onChange={(changed) => updateEvent(currentEvent.id, { summary: changed.target.value })} placeholder="Qué pasa, quién lo provoca y qué se resuelve..." />
+                </Field>
+              </SectionCard>
+              <SectionCard title="Cuándo y dónde">
+                <div className="field-row">
+                  <Field label="Momento en la historia">
+                    <input className="input" value={currentEvent.when} onChange={(changed) => updateEvent(currentEvent.id, { when: changed.target.value })} placeholder="Año 3, invierno, capítulo 7..." />
+                  </Field>
+                  <Field label="Duración">
+                    <input className="input" value={currentEvent.duration} onChange={(changed) => updateEvent(currentEvent.id, { duration: changed.target.value })} placeholder="Una noche, tres días..." />
+                  </Field>
+                </div>
+                <Field label="Ubicación">
+                  <MultiSelect
+                    options={placeOptions}
+                    value={currentEvent.placeId ? [currentEvent.placeId] : []}
+                    onChange={(next) => updateEvent(currentEvent.id, { placeId: next[0] || '' })}
+                    placeholder="Sin ubicación"
+                  />
+                </Field>
+                <Field label="Participantes">
+                  <MultiSelect
+                    options={participantOptions}
+                    value={currentEvent.participantIds}
+                    onChange={(next) => updateEvent(currentEvent.id, { participantIds: next })}
+                    placeholder="Sin participantes"
+                  />
+                </Field>
+                <Field label="Punto de vista">
+                  <input className="input" value={currentEvent.pov} onChange={(changed) => updateEvent(currentEvent.id, { pov: changed.target.value })} placeholder="Quién lo narra o lo presencia" />
+                </Field>
+              </SectionCard>
+              <SectionCard title="Causa y consecuencias">
+                <Field label="Causa">
+                  <textarea className="textarea" value={currentEvent.cause} onChange={(changed) => updateEvent(currentEvent.id, { cause: changed.target.value })} placeholder="Qué lo provoca" />
+                </Field>
+                <Field label="Consecuencias">
+                  <textarea className="textarea" value={currentEvent.consequences} onChange={(changed) => updateEvent(currentEvent.id, { consequences: changed.target.value })} placeholder="Qué cambia después de este suceso" />
+                </Field>
+                <Field label="Etiquetas"><TagInput value={currentEvent.tags} onChange={(tags) => updateEvent(currentEvent.id, { tags })} /></Field>
+                <Field label="Color de ficha"><ColorPicker value={currentEvent.color} onChange={(color) => updateEvent(currentEvent.id, { color })} /></Field>
+              </SectionCard>
+            </div>
+            <div className="entity-side-column">
+              <SectionCard title="Ficha rápida">
+                <div className="entity-meta-list">
+                  <div><span>Cuándo</span><strong>{currentEvent.when || '—'}</strong></div>
+                  <div><span>Dónde</span><strong>{place?.name || '—'}</strong></div>
+                  <div><span>Participantes</span><strong>{participants.length ? participants.map((entity) => entity.name).join(', ') : '—'}</strong></div>
+                  <div><span>Importancia</span><strong>{EVENT_IMPORTANCE_LABELS[currentEvent.importance]}</strong></div>
+                </div>
+              </SectionCard>
+              <div className="entity-meta-foot">
+                <span>Editado {new Date(currentEvent.updatedAt).toLocaleDateString('es-ES')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ConfirmDialog
+          open={confirmDelete}
+          onClose={() => setConfirmDelete(false)}
+          onConfirm={deleteCurrent}
+          title="Eliminar suceso"
+          message={`Se eliminará «${currentEvent.name}» del códex.`}
+          confirmLabel="Eliminar suceso"
           danger
         />
       </div>
