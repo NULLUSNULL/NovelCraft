@@ -280,6 +280,18 @@ export function SettingsModal() {
   const setTrashOpen = useAppStore((state) => state.setTrashOpen)
   const [tab, setTab] = useState<SettingsTab>('general')
   const [guideOpen, setGuideOpen] = useState(false)
+  const settingsTabRequest = useAppStore((state) => state.settingsTabRequest)
+  const setSettingsTabRequest = useAppStore((state) => state.setSettingsTabRequest)
+
+  useEffect(() => {
+    if (!open || !settingsTabRequest) return
+    if (settingsTabRequest === 'guide') {
+      setGuideOpen(true)
+    } else {
+      setTab(settingsTabRequest as SettingsTab)
+    }
+    setSettingsTabRequest(null)
+  }, [open, settingsTabRequest, setSettingsTabRequest])
   const [selectedProvider, setSelectedProvider] = useState(settings.ai.activeProviderId)
 
   useEffect(() => {

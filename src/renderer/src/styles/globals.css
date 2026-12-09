@@ -43,7 +43,7 @@
   --danger: #dd776b;
   --danger-soft: rgba(221, 119, 107, 0.13);
   --selection: rgba(147, 180, 148, 0.25);
-  --grain-opacity: 0.025;
+  --grain-opacity: 0;
   --border: var(--line);
   --border-strong: var(--line-strong);
   --bg-input: var(--bg-3);

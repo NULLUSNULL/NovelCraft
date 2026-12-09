@@ -6,6 +6,7 @@ import {
   useAutoSaveSettings,
   useBeforeClose,
   useGlobalShortcuts,
+  useMenuActions,
   useTheme
 } from './lib/hooks'
 import { TitleBar } from './components/TitleBar'
@@ -59,6 +60,7 @@ export default function App() {
   useAutoSaveSettings()
   useBeforeClose()
   useGlobalShortcuts()
+  useMenuActions()
 
   useEffect(() => {
     if (settings.ai.enabled || inspectorTab !== 'ai') return

@@ -72,16 +72,21 @@ export function FirstRunTour(): React.JSX.Element | null {
   const tourCompleted = useAppStore((state) => state.settings.general.tourCompleted)
   const updateSettings = useAppStore((state) => state.updateSettings)
   const language = useAppStore((state) => state.settings.general.language)
+  const tourRequested = useAppStore((state) => state.tourRequested)
+  const setTourRequested = useAppStore((state) => state.setTourRequested)
   const [step, setStep] = useState(0)
 
-  if (!booted || bootError || tourCompleted) return null
+  if (!booted || bootError) return null
+  if (tourCompleted && !tourRequested) return null
 
   const lang = language === 'en' ? 'en' : 'es'
   const t = (es: string, en: string): string => (lang === 'es' ? es : en)
-  const finish = (): void =>
+  const finish = (): void => {
     updateSettings((draft) => {
       draft.general.tourCompleted = true
     })
+    setTourRequested(false)
+  }
   const current = STEPS[step]
   const isLast = step === STEPS.length - 1
 

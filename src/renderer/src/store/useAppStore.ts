@@ -76,6 +76,9 @@ interface AppState {
   snapshotsOpen: boolean
   backupManagerOpen: boolean
   trashOpen: boolean
+  tourRequested: boolean
+  settingsTabRequest: string | null
+  libraryRequest: 'new' | 'import' | null
   saveStatus: SaveStatus
   saveError: string
   savedAt: string
@@ -109,6 +112,9 @@ interface AppState {
   setSnapshotsOpen: (open: boolean) => void
   setBackupManagerOpen: (open: boolean) => void
   setTrashOpen: (open: boolean) => void
+  setTourRequested: (open: boolean) => void
+  setSettingsTabRequest: (tab: string | null) => void
+  setLibraryRequest: (request: 'new' | 'import' | null) => void
   toggleChapter: (id: ID) => void
   mutateProject: (mutator: (draft: Draft<Project>) => void) => void
   updateNode: (id: ID, patch: Partial<DocumentNode>) => void
@@ -244,6 +250,9 @@ export const useAppStore = create<AppState>()(
     snapshotsOpen: false,
     backupManagerOpen: false,
     trashOpen: false,
+    tourRequested: false,
+    settingsTabRequest: null,
+    libraryRequest: null,
     saveStatus: 'idle',
     saveError: '',
     savedAt: '',
@@ -508,6 +517,9 @@ export const useAppStore = create<AppState>()(
     setCommandPaletteOpen: (open) => set((state) => void (state.commandPaletteOpen = open)),
     setSnapshotsOpen: (open) => set((state) => void (state.snapshotsOpen = open)),
     setBackupManagerOpen: (open) => set((state) => void (state.backupManagerOpen = open)),
+    setTourRequested: (open) => set((state) => void (state.tourRequested = open)),
+    setSettingsTabRequest: (tab) => set((state) => void (state.settingsTabRequest = tab)),
+    setLibraryRequest: (request) => set((state) => void (state.libraryRequest = request)),
     setTrashOpen: (open) => {
       if (open) {
         const project = get().project

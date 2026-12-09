@@ -43,6 +43,11 @@ const api: NovelCraftApi = {
     ipcRenderer.on('window:fullscreen-change', listener)
     return () => ipcRenderer.removeListener('window:fullscreen-change', listener)
   },
+  onMenuAction: (callback: (action: string) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, action: string): void => callback(action)
+    ipcRenderer.on('menu:action', listener)
+    return () => ipcRenderer.removeListener('menu:action', listener)
+  },
   setWindowDirty: (dirty: boolean) => ipcRenderer.send('window:dirty', dirty),
   onBeforeClose: (callback: () => void) => {
     const listener = (): void => callback()
