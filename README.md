@@ -89,7 +89,9 @@ npm run start
 | `npm run test`          | Pruebas unitarias (Vitest)                         |
 | `npm run test:e2e`      | Pruebas de extremo a extremo (Playwright)          |
 | `npm run package`       | Compila y empaqueta para el SO actual              |
-| `npm run package:win`   | Instalador de Windows (NSIS)                       |
+| `npm run package:win`   | Instalador de Windows x64 (NSIS)                   |
+| `npm run package:win:arm64` | Instalador de Windows ARM64                    |
+| `npm run package:win:all` | Instaladores de Windows x64 y ARM64             |
 | `npm run package:mac`   | App de macOS (dmg)                                 |
 | `npm run package:linux` | AppImage y .deb de Linux                           |
 
@@ -97,15 +99,17 @@ npm run start
 
 La configuración de `electron-builder` vive en el `package.json` (sección `build`):
 
-- 🪟 **Windows** — instalador NSIS con el icono incrustado en el ejecutable (`assets/icon.ico`).
+- 🪟 **Windows** — instalador NSIS con el icono incrustado en el ejecutable (`assets/icon.ico`). Se compila para **x64** (la mayoría de PCs) y **ARM64** (portátiles Snapdragon), con un instalador separado por arquitectura.
 - 🍎 **macOS** — `assets/icon.icns` para la app y el dmg.
 - 🐧 **Linux** — set de iconos PNG (`assets/icons/`, 16–512 px) que AppImage incrusta y los `.deb` instalan en `/usr/share/icons`.
 - El icono de la ventana en tiempo de ejecución viaja en `extraResources` (`resources/icon.png`) y lo aplica el proceso principal.
 
 ```bash
-npm run package:win    # -> dist/NovelCraft Setup 1.1.0.exe
-npm run package:mac    # -> dist/NovelCraft-1.1.0.dmg
-npm run package:linux  # -> dist/*.AppImage y *.deb
+npm run package:win        # -> dist/NovelCraft Setup 1.1.0-x64.exe
+npm run package:win:arm64  # -> dist/NovelCraft Setup 1.1.0-arm64.exe
+npm run package:win:all    # ambas arquitecturas
+npm run package:mac        # -> dist/NovelCraft-1.1.0-arm64.dmg
+npm run package:linux      # -> dist/*.AppImage y *.deb
 ```
 
 ## 🗂️ Estructura del proyecto
