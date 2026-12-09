@@ -121,6 +121,63 @@ export function useGlobalShortcuts(): void {
   }, [])
 }
 
+export function useMenuActions(): void {
+  useEffect(() => {
+    return window.novelcraft.onMenuAction((action) => {
+      const store = useAppStore.getState()
+      switch (action) {
+        case 'settings':
+          store.setSettingsTabRequest('general')
+          store.setSettingsOpen(true)
+          break
+        case 'about':
+          store.setSettingsTabRequest('about')
+          store.setSettingsOpen(true)
+          break
+        case 'new-project':
+          store.setLibraryRequest('new')
+          store.setProjectManagerOpen(true)
+          break
+        case 'open-library':
+          store.setLibraryRequest(null)
+          store.setProjectManagerOpen(true)
+          break
+        case 'import-project':
+          store.setLibraryRequest('import')
+          store.setProjectManagerOpen(true)
+          break
+        case 'backups':
+          store.setBackupManagerOpen(true)
+          break
+        case 'command-palette':
+          store.setCommandPaletteOpen(!store.commandPaletteOpen)
+          break
+        case 'view-write':
+          store.setView('write')
+          break
+        case 'view-codex':
+          store.setView('codex')
+          break
+        case 'view-plots':
+          store.setView('plots')
+          break
+        case 'view-publish':
+          store.setView('publish')
+          break
+        case 'guide':
+          store.setSettingsTabRequest('guide')
+          store.setSettingsOpen(true)
+          break
+        case 'tour':
+          store.setTourRequested(true)
+          break
+        default:
+          break
+      }
+    })
+  }, [])
+}
+
 export function useTheme(): void {
   const theme = useAppStore((state) => state.settings.general.theme)
   const accentColor = useAppStore((state) => state.settings.general.accentColor)

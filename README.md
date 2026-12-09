@@ -14,9 +14,11 @@ Si te gusta, ¡puedes apoyarme invitándome a un café!
 ## ✨ Características
 
 - 📚 **Biblioteca de proyectos** — tarjetas con portada, autor/a, género, recuento de palabras y progreso hacia el objetivo. Importa y exporta archivos `.novelcraft` como copia portable.
-- ✍️ **Editor WYSIWYG** (TipTap 3) — formato enriquecido completo, menú flotante al seleccionar, menú contextual, autoguardado y objetivo de palabras por escena.
+- ✍️ **Editor WYSIWYG** (TipTap 3) — formato enriquecido completo, menú contextual con formato y acciones de IA, autoguardado y objetivo de palabras por escena.
 - 🧙 **Modo concentración** — oculta paneles para escribir sin distracciones (`Ctrl + Shift + F`).
-- 👥 **Códex** — fichas de personajes, lugares y objetos con relaciones, etiquetas, color e imagen; se enlazan automáticamente con las escenas.
+- 👥 **Códex** — fichas de personajes, lugares, objetos y **sucesos** con relaciones, etiquetas, color e imagen; se enlazan automáticamente con las escenas.
+- 🎬 **Sucesos del códex** — registra lo que ocurre en tu historia con tipo (batalla, revelación, catástrofe…), importancia narrativa, estado, cuándo, duración, lugar, participantes, punto de vista, causa y consecuencias.
+- 📖 **Prólogo y epílogo** — marca cualquier capítulo como capítulo numerado, prólogo, epílogo o sección sin numerar; la numeración al publicar lo respeta.
 - 🕸️ **Tablero de tramas** (React Flow) — tarjetas arrastrables con premisa, conflicto y resolución; conexiones tipadas entre tramas (causa, conflicto, convergencia, contrapunto).
 - 🕓 **Historial por escena** — instantáneas manuales y automáticas; restaura cualquier versión anterior en un clic.
 - 🛡️ **Copias de seguridad** — ZIPs manuales y automáticos por proyecto, copia opcional al salir y papelera con retención configurable.
@@ -24,6 +26,7 @@ Si te gusta, ¡puedes apoyarme invitándome a un café!
 - ✨ **IA opcional** — proveedores locales (Ollama, LM Studio) o en la nube (OpenAI, Anthropic); acciones sobre la selección de texto; claves cifradas con `safeStorage`. La app funciona igual sin IA.
 - 🎨 **Temas y apariencia** — oscuro, sepia, claro y sistema; seis colores de énfasis (Salvia por defecto); **tamaño de la interfaz ajustable del 80 % al 150 %**.
 - ⌨️ **Paleta de comandos** (`Ctrl + K`) — cualquier acción de la app a dos teclas.
+- 🍎 **Menú nativo completo** — Archivo, Edición, Ver y Ayuda en la barra del sistema, traducidos según el idioma del sistema operativo.
 - 🗺️ **Tour de bienvenida y guía de uso** — tour omisible en la primera ejecución y guía completa dentro de *Ajustes → Acerca de*, con buscador y disponible en español e inglés.
 - 🔒 **Tus datos son tuyos** — proyectos en archivos abiertos dentro de tu carpeta de documentos; sin cuenta, sin nube obligatoria.
 
@@ -33,7 +36,7 @@ Si te gusta, ¡puedes apoyarme invitándome a un café!
 | ----------------- | ---------------------------------------------------------------------------------------- |
 | 📚 **Biblioteca** | Gestiona tus novelas: crear, importar, exportar, revelar carpeta, papelera.              |
 | ✍️ **Escribir**   | Manuscrito con árbol de capítulos/escenas/notas, inspector de metadatos y panel general. |
-| 👥 **Códex**      | La biblia de tu historia: personajes, lugares y objetos conectados con las escenas.      |
+| 👥 **Códex**      | La biblia de tu historia: personajes, lugares, objetos y sucesos conectados con las escenas. |
 | 🕸️ **Tramas**    | Tablero visual de hilos narrativos y sus conexiones.                                     |
 | 🚀 **Publicar**   | Compila el manuscrito a PDF, EPUB, HTML, MD o TXT.                                       |
 

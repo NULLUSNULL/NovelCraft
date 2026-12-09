@@ -414,6 +414,7 @@ export interface NovelCraftApi {
   maximizeWindow: () => Promise<boolean>
   closeWindow: () => Promise<void>
   onFullscreenChange: (callback: (fullscreen: boolean) => void) => () => void
+  onMenuAction: (callback: (action: string) => void) => () => void
   setWindowDirty: (dirty: boolean) => void
   onBeforeClose: (callback: () => void) => () => void
   closeReady: () => void

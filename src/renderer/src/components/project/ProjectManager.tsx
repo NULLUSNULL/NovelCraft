@@ -299,6 +299,26 @@ export function ProjectManager() {
     return window.novelcraft.onFullscreenChange(setFullscreen)
   }, [])
 
+  async function importAction(): Promise<void> {
+    setImporting(true)
+    try {
+      await importProject()
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  const libraryRequest = useAppStore((state) => state.libraryRequest)
+  const setLibraryRequest = useAppStore((state) => state.setLibraryRequest)
+
+  useEffect(() => {
+    if (!open || !libraryRequest) return
+    const request = libraryRequest
+    setLibraryRequest(null)
+    if (request === 'new') setFormOpen(true)
+    if (request === 'import') void importAction()
+  }, [open, libraryRequest, setLibraryRequest])
+
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase()
     if (!normalized) return library
@@ -310,15 +330,6 @@ export function ProjectManager() {
   if (!open) return null
 
   const canClose = Boolean(project)
-
-  const importAction = async (): Promise<void> => {
-    setImporting(true)
-    try {
-      await importProject()
-    } finally {
-      setImporting(false)
-    }
-  }
 
   const demoAction = async (): Promise<void> => {
     setCreatingDemo(true)

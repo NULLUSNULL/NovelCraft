@@ -143,21 +143,151 @@ function buildMenu(): void {
     Menu.setApplicationMenu(null)
     return
   }
+  const spanish = !app.getLocale().toLowerCase().startsWith('en')
+  const t = spanish
+    ? {
+        about: 'Acerca de NovelCraft',
+        settings: 'Ajustes…',
+        services: 'Servicios',
+        hide: 'Ocultar NovelCraft',
+        hideOthers: 'Ocultar otros',
+        unhide: 'Mostrar todo',
+        quit: 'Salir de NovelCraft',
+        file: 'Archivo',
+        newProject: 'Nueva novela…',
+        openLibrary: 'Abrir biblioteca…',
+        importProject: 'Importar proyecto…',
+        backups: 'Copias de seguridad…',
+        close: 'Cerrar ventana',
+        edit: 'Edición',
+        view: 'Ver',
+        write: 'Escribir',
+        codex: 'Códex',
+        plots: 'Tramas',
+        publish: 'Publicar',
+        commandPalette: 'Paleta de comandos…',
+        toggleFullscreen: 'Pantalla completa',
+        help: 'Ayuda',
+        guide: 'Guía de uso',
+        tour: 'Recorrido de bienvenida',
+        github: 'Repositorio en GitHub',
+        kofi: 'Apoyar en Ko-fi',
+        window: 'Ventana',
+        minimize: 'Minimizar',
+        zoom: 'Zoom',
+        front: 'Traer todo al frente'
+      }
+    : {
+        about: 'About NovelCraft',
+        settings: 'Settings…',
+        services: 'Services',
+        hide: 'Hide NovelCraft',
+        hideOthers: 'Hide Others',
+        unhide: 'Show All',
+        quit: 'Quit NovelCraft',
+        file: 'File',
+        newProject: 'New Novel…',
+        openLibrary: 'Open Library…',
+        importProject: 'Import Project…',
+        backups: 'Backups…',
+        close: 'Close Window',
+        edit: 'Edit',
+        view: 'View',
+        write: 'Write',
+        codex: 'Codex',
+        plots: 'Plots',
+        publish: 'Publish',
+        commandPalette: 'Command Palette…',
+        toggleFullscreen: 'Toggle Full Screen',
+        help: 'Help',
+        guide: 'Usage Guide',
+        tour: 'Welcome Tour',
+        github: 'GitHub Repository',
+        kofi: 'Support on Ko-fi',
+        window: 'Window',
+        minimize: 'Minimize',
+        zoom: 'Zoom',
+        front: 'Bring All to Front'
+      }
+
+  const send = (channel: string, ...args: unknown[]): void => {
+    mainWindow?.webContents.send(channel, ...args)
+  }
+
   const template: Electron.MenuItemConstructorOptions[] = [
     {
       label: app.name,
       submenu: [
-        { role: 'about' },
+        { label: t.about, click: () => send('menu:action', 'about') },
         { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
+        { label: t.settings, accelerator: 'CmdOrCtrl+,', click: () => send('menu:action', 'settings') },
         { type: 'separator' },
-        { role: 'quit' }
+        { role: 'services', label: t.services },
+        { type: 'separator' },
+        { role: 'hide', label: t.hide },
+        { role: 'hideOthers', label: t.hideOthers },
+        { role: 'unhide', label: t.unhide },
+        { type: 'separator' },
+        { role: 'quit', label: t.quit }
       ]
     },
-    { role: 'editMenu' },
-    { role: 'windowMenu' }
+    {
+      label: t.file,
+      submenu: [
+        { label: t.newProject, accelerator: 'CmdOrCtrl+N', click: () => send('menu:action', 'new-project') },
+        { label: t.openLibrary, accelerator: 'CmdOrCtrl+Shift+O', click: () => send('menu:action', 'open-library') },
+        { type: 'separator' },
+        { label: t.importProject, click: () => send('menu:action', 'import-project') },
+        { label: t.backups, click: () => send('menu:action', 'backups') },
+        { type: 'separator' },
+        { role: 'close', label: t.close }
+      ]
+    },
+    {
+      label: t.edit,
+      submenu: [
+        { role: 'undo', label: spanish ? 'Deshacer' : 'Undo' },
+        { role: 'redo', label: spanish ? 'Rehacer' : 'Redo' },
+        { type: 'separator' },
+        { role: 'cut', label: spanish ? 'Cortar' : 'Cut' },
+        { role: 'copy', label: spanish ? 'Copiar' : 'Copy' },
+        { role: 'paste', label: spanish ? 'Pegar' : 'Paste' },
+        { role: 'selectAll', label: spanish ? 'Seleccionar todo' : 'Select All' }
+      ]
+    },
+    {
+      label: t.view,
+      submenu: [
+        { label: t.write, accelerator: 'Alt+1', click: () => send('menu:action', 'view-write') },
+        { label: t.codex, accelerator: 'Alt+2', click: () => send('menu:action', 'view-codex') },
+        { label: t.plots, accelerator: 'Alt+3', click: () => send('menu:action', 'view-plots') },
+        { label: t.publish, accelerator: 'Alt+4', click: () => send('menu:action', 'view-publish') },
+        { type: 'separator' },
+        { label: t.commandPalette, accelerator: 'CmdOrCtrl+K', click: () => send('menu:action', 'command-palette') },
+        { type: 'separator' },
+        { role: 'togglefullscreen', label: t.toggleFullscreen }
+      ]
+    },
+    {
+      label: t.help,
+      submenu: [
+        { label: t.guide, click: () => send('menu:action', 'guide') },
+        { label: t.tour, click: () => send('menu:action', 'tour') },
+        { type: 'separator' },
+        { label: t.github, click: () => void shell.openExternal('https://github.com/NULLUSNULL/NovelCraft') },
+        { label: t.kofi, click: () => void shell.openExternal('https://ko-fi.com/nullusnull') }
+      ]
+    },
+    {
+      label: t.window,
+      role: 'windowMenu',
+      submenu: [
+        { role: 'minimize', label: t.minimize },
+        { role: 'zoom', label: t.zoom },
+        { type: 'separator' },
+        { role: 'front', label: t.front }
+      ]
+    }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
