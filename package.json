@@ -13,7 +13,9 @@
       "buildResources": "assets",
       "output": "dist"
     },
-    "files": ["out/**"],
+    "files": [
+      "out/**"
+    ],
     "extraResources": [
       {
         "from": "assets/icon.png",
@@ -21,7 +23,16 @@
       }
     ],
     "win": {
-      "icon": "icon.ico"
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
     },
     "mac": {
       "icon": "icon.icns",
@@ -30,11 +41,15 @@
     "linux": {
       "icon": "icons",
       "category": "Office",
-      "target": ["AppImage", "deb"]
+      "target": [
+        "AppImage",
+        "deb"
+      ]
     },
     "nsis": {
       "installerIcon": "icon.ico",
-      "uninstallerIcon": "icon.ico"
+      "uninstallerIcon": "icon.ico",
+      "artifactName": "${productName} Setup ${version}-${arch}.${ext}"
     }
   },
   "scripts": {
@@ -49,7 +64,9 @@
     "package": "npm run build && electron-builder",
     "package:linux": "npm run build && electron-builder --linux",
     "package:mac": "npm run build && electron-builder --mac",
-    "package:win": "npm run build && electron-builder --win"
+    "package:win": "npm run build && electron-builder --win --x64",
+    "package:win:arm64": "npm run build && electron-builder --win --arm64",
+    "package:win:all": "npm run build && electron-builder --win --x64 --arm64"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
