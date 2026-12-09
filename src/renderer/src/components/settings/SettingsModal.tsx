@@ -353,7 +353,7 @@ export function SettingsModal() {
             </button>
           ))}
           <div className="settings-nav-footer">
-            <span>v{appInfo?.version || '1.0.0'}</span>
+            <span>v{appInfo?.version || '1.1.0'}</span>
           </div>
         </nav>
 
@@ -717,7 +717,7 @@ export function SettingsModal() {
                 <AppIcon className="brand-mark about-mark" />
                 <h3>NovelCraft</h3>
                 <p>Un estudio literario completo para planificar, escribir y publicar novelas.</p>
-                <span className="chip">Versión {appInfo?.version || '1.0.0'}</span>
+                <span className="chip">Versión {appInfo?.version || '1.1.0'}</span>
                 <div className="about-author">
                   <span className="about-author-label">Autoría</span>
                   <span className="about-author-name">NULLUSNULL</span>
