@@ -3,7 +3,7 @@
 > ✒️ **Un estudio literario completo para planificar, escribir y publicar novelas.**
 > Aplicación de escritorio multiplataforma (Windows, macOS y Linux) que funciona 100 % offline con tus archivos en tu disco.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-93b494) ![Electron](https://img.shields.io/badge/Electron-45-47848f) ![React](https://img.shields.io/badge/React-19-61dafb) ![Licencia](https://img.shields.io/badge/uso-privado-c9a86a)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-93b494) ![Electron](https://img.shields.io/badge/Electron-45-47848f) ![React](https://img.shields.io/badge/React-19-61dafb) ![Licencia](https://img.shields.io/badge/uso-privado-c9a86a)
 
 Si te gusta, ¡puedes apoyarme invitándome a un café!
 
@@ -103,8 +103,8 @@ La configuración de `electron-builder` vive en el `package.json` (sección `bui
 - El icono de la ventana en tiempo de ejecución viaja en `extraResources` (`resources/icon.png`) y lo aplica el proceso principal.
 
 ```bash
-npm run package:win    # -> dist/NovelCraft Setup 1.0.0.exe
-npm run package:mac    # -> dist/NovelCraft-1.0.0.dmg
+npm run package:win    # -> dist/NovelCraft Setup 1.1.0.exe
+npm run package:mac    # -> dist/NovelCraft-1.1.0.dmg
 npm run package:linux  # -> dist/*.AppImage y *.deb
 ```
 
