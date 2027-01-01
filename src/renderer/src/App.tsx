@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { AlertTriangle, Feather, Loader2 } from 'lucide-react'
 import { useAppStore } from './store/useAppStore'
+import { useT } from './i18n'
 import {
   useAutoSave,
   useAutoSaveSettings,
@@ -34,6 +35,7 @@ const EDITOR_FONTS = {
 } as const
 
 export default function App() {
+  const t = useT()
   const booted = useAppStore((state) => state.booted)
   const bootError = useAppStore((state) => state.bootError)
   const bootstrap = useAppStore((state) => state.bootstrap)
@@ -86,7 +88,7 @@ export default function App() {
         <div className="splash-brand">
           <AppIcon className="brand-mark xl" />
           <h1>NovelCraft</h1>
-          <p>Estudio literario</p>
+          <p>{t('app.splash')}</p>
         </div>
         <Loader2 size={17} className="splash-spinner" style={{ animation: 'spin 900ms linear infinite' }} />
       </div>
@@ -107,26 +109,26 @@ export default function App() {
       <div className="app-body">
         {!focusMode && <Rail />}
         {showSidebar && <Sidebar />}
-        {showSidebar && <button className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="Cerrar panel lateral" />}
+        {showSidebar && <button className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label={t('app.closeSidebar')} />}
         <main className="workspace">
           <div className="workspace-inner">
             {bootError ? (
               <div className="boot-error">
                 <div className="empty-icon"><AlertTriangle size={24} /></div>
-                <h2>No se pudo iniciar la biblioteca</h2>
+                <h2>{t('app.bootError')}</h2>
                 <p>{bootError}</p>
                 <button className="btn btn-primary" onClick={() => window.location.reload()}>
                   <Feather size={14} />
-                  Reintentar
+                  {t('app.retry')}
                 </button>
               </div>
             ) : !project ? (
               <div className="no-project">
                 <div className="empty-icon"><Feather size={24} /></div>
-                <h2>Tu historia espera</h2>
-                <p>Abre o crea un proyecto desde la biblioteca.</p>
+                <h2>{t('app.noProjectTitle')}</h2>
+                <p>{t('app.noProjectDesc')}</p>
                 <button className="btn btn-primary" onClick={() => useAppStore.getState().setProjectManagerOpen(true)}>
-                  Abrir biblioteca
+                  {t('app.openLibrary')}
                 </button>
               </div>
             ) : (
@@ -139,7 +141,7 @@ export default function App() {
             )}
           </div>
           {showInspector && <Inspector />}
-          {showInspector && <button className="inspector-backdrop" onClick={() => setInspectorOpen(false)} aria-label="Cerrar inspector" />}
+          {showInspector && <button className="inspector-backdrop" onClick={() => setInspectorOpen(false)} aria-label={t('app.closeInspector')} />}
         </main>
       </div>
 

@@ -41,6 +41,7 @@ import {
   stripHtml
 } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ColorPicker, Field, MultiSelect, TagInput } from '../ui/Form'
 import { ConfirmDialog } from '../ui/Modal'
 
@@ -52,6 +53,7 @@ interface PlotNodeData extends Record<string, unknown> {
 }
 
 function PlotNodeCard({ data, selected }: NodeProps) {
+  const t = useT()
   const plotData = data as unknown as PlotNodeData
   const plot = plotData.plot
   return (
@@ -59,16 +61,16 @@ function PlotNodeCard({ data, selected }: NodeProps) {
       <Handle type="target" position={Position.Left} className="plot-handle" />
       <div className="plot-node-head">
         <span className="plot-node-kind" style={{ color: plot.color }}>
-          {plot.type}
+          {t(`plots.type.${plot.type}`)}
         </span>
-        <span className="plot-node-status">{plot.status}</span>
+        <span className="plot-node-status">{t(`plots.status.${plot.status}`)}</span>
       </div>
       <div className="plot-node-title">{plot.title}</div>
-      <div className="plot-node-summary">{plot.summary || plot.premise || 'Sin descripción'}</div>
+      <div className="plot-node-summary">{plot.summary || plot.premise || t('plots.noDescription')}</div>
       <div className="plot-node-foot">
         <span>
           <GitBranch size={10} />
-          {plotData.sceneCount} escenas
+          {plotData.sceneCount} {t('plots.scenesCount')}
         </span>
         <span className="plot-node-avatars">
           {plotData.characterNames.slice(0, 3).map((name) => (
@@ -91,6 +93,7 @@ const EDGE_STYLE = {
 } as const
 
 function PlotGraph({ onFit }: { onFit: (instance: ReactFlowInstance) => void }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectedPlotId = useAppStore((state) => state.selectedPlotId)
   const selectedEdgeId = useAppStore((state) => state.selectedEdgeId)
@@ -199,13 +202,14 @@ function PlotGraph({ onFit }: { onFit: (instance: ReactFlowInstance) => void }) 
       </ReactFlow>
       <div className="plot-graph-hint">
         <Link2 size={11} />
-        Arrastra desde el conector derecho de una trama hasta otra para crear una relación.
+        {t('plots.graphHint')}
       </div>
     </div>
   )
 }
 
 function PlotTimeline() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectDocument = useAppStore((state) => state.selectDocument)
   const selectPlot = useAppStore((state) => state.selectPlot)
@@ -233,7 +237,7 @@ function PlotTimeline() {
           <span className="timeline-scene-time">{scene.storyTime || '—'}</span>
         </div>
         <div className="timeline-scene-summary">
-          {scene.summary || stripHtml(scene.content).slice(0, 120) || 'Sin resumen'}
+          {scene.summary || stripHtml(scene.content).slice(0, 120) || t('plots.noSummary')}
         </div>
         {plots.length > 0 && (
           <div className="timeline-plots">
@@ -260,10 +264,10 @@ function PlotTimeline() {
     <div className="timeline-view">
       <div className="timeline-axis-head">
         <CalendarDays size={13} />
-        Cronología de la historia
-        <span className="faint">· ordenada por fecha narrativa</span>
+        {t('plots.timeline.title')}
+        <span className="faint">{t('plots.timeline.subtitle')}</span>
       </div>
-      {groups.size === 0 && <div className="timeline-empty">Añade fechas a tus escenas para construir la cronología.</div>}
+      {groups.size === 0 && <div className="timeline-empty">{t('plots.timeline.empty')}</div>}
       {[...groups.entries()].map(([date, group]) => (
         <div className="timeline-group" key={date}>
           <div className="timeline-date">
@@ -280,7 +284,7 @@ function PlotTimeline() {
         <div className="timeline-group undated">
           <div className="timeline-date">
             <span>?</span>
-            <small>Sin fecha</small>
+            <small>{t('plots.timeline.noDate')}</small>
           </div>
           <div className="timeline-group-line">
             <span className="timeline-dot" />
@@ -293,6 +297,7 @@ function PlotTimeline() {
 }
 
 function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectedPlotId = useAppStore((state) => state.selectedPlotId)
   const selectedEdgeId = useAppStore((state) => state.selectedEdgeId)
@@ -311,8 +316,8 @@ function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
       <aside className="plots-panel">
         <div className="plots-panel-head">
           <div>
-            <div className="card-eyebrow">Conexión</div>
-            <h2>Relación de tramas</h2>
+            <div className="card-eyebrow">{t('plots.connection')}</div>
+            <h2>{t('plots.relationship')}</h2>
           </div>
           <button className="icon-btn sm" onClick={() => selectEdge('')}><X size={14} /></button>
         </div>
@@ -322,20 +327,20 @@ function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
             <ArrowRight size={14} />
             <span style={{ color: target?.color }}>{target?.title}</span>
           </div>
-          <Field label="Etiqueta">
+          <Field label={t('plots.label')}>
             <input className="input" value={edge.label} onChange={(event) => updatePlotEdge(edge.id, { label: event.target.value })} />
           </Field>
-          <Field label="Tipo de relación">
+          <Field label={t('plots.relationshipType')}>
             <select className="select" value={edge.type} onChange={(event) => updatePlotEdge(edge.id, { type: event.target.value as typeof edge.type })}>
-              <option value="causa">Causa</option>
-              <option value="conflicto">Conflicto</option>
-              <option value="convergencia">Convergencia</option>
-              <option value="contrapunto">Contrapunto</option>
+              <option value="causa">{t('plots.relationship.causa')}</option>
+              <option value="conflicto">{t('plots.relationship.conflicto')}</option>
+              <option value="convergencia">{t('plots.relationship.convergencia')}</option>
+              <option value="contrapunto">{t('plots.relationship.contrapunto')}</option>
             </select>
           </Field>
           <button className="btn btn-danger btn-block mt-16" onClick={() => deletePlotEdge(edge.id)}>
             <Trash2 size={13} />
-            Eliminar conexión
+            {t('plots.deleteConnection')}
           </button>
         </div>
       </aside>
@@ -347,8 +352,8 @@ function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
       <aside className="plots-panel">
         <div className="plots-empty-panel">
           <Network size={26} />
-          <h3>Selecciona una trama</h3>
-          <p>Haz clic en una tarjeta del grafo para editar sus metadatos.</p>
+          <h3>{t('plots.selectPlot')}</h3>
+          <p>{t('plots.selectPlotHint')}</p>
         </div>
       </aside>
     )
@@ -363,72 +368,72 @@ function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
     <aside className="plots-panel">
       <div className="plots-panel-head">
         <div className="grow">
-          <div className="card-eyebrow">Trama</div>
+          <div className="card-eyebrow">{t('plots.plot')}</div>
           <input className="plot-title-input" value={plot.title} onChange={(event) => updatePlot(plot.id, { title: event.target.value })} />
         </div>
-        <button className="icon-btn sm danger" onClick={onDelete} title="Eliminar trama"><Trash2 size={14} /></button>
+        <button className="icon-btn sm danger" onClick={onDelete} title={t('plots.delete.title')}><Trash2 size={14} /></button>
       </div>
       <div className="plots-panel-scroll">
         <div className="field-row">
-          <Field label="Tipo">
+          <Field label={t('plots.type')}>
             <select className="select sm" value={plot.type} onChange={(event) => updatePlot(plot.id, { type: event.target.value as Plot['type'] })}>
-              <option value="principal">Principal</option>
-              <option value="secundaria">Secundaria</option>
-              <option value="romance">Romance</option>
-              <option value="misterio">Misterio</option>
-              <option value="conflicto">Conflicto</option>
-              <option value="tema">Tema</option>
+              <option value="principal">{t('plots.type.principal')}</option>
+              <option value="secundaria">{t('plots.type.secundaria')}</option>
+              <option value="romance">{t('plots.type.romance')}</option>
+              <option value="misterio">{t('plots.type.misterio')}</option>
+              <option value="conflicto">{t('plots.type.conflicto')}</option>
+              <option value="tema">{t('plots.type.tema')}</option>
             </select>
           </Field>
-          <Field label="Estado">
+          <Field label={t('plots.status')}>
             <select className="select sm" value={plot.status} onChange={(event) => updatePlot(plot.id, { status: event.target.value as Plot['status'] })}>
-              <option value="latente">Latente</option>
-              <option value="activa">Activa</option>
-              <option value="resuelta">Resuelta</option>
-              <option value="abandonada">Abandonada</option>
+              <option value="latente">{t('plots.status.latente')}</option>
+              <option value="activa">{t('plots.status.activa')}</option>
+              <option value="resuelta">{t('plots.status.resuelta')}</option>
+              <option value="abandonada">{t('plots.status.abandonada')}</option>
             </select>
           </Field>
         </div>
-        <Field label="Resumen">
+        <Field label={t('plots.summary')}>
           <textarea className="textarea sm" value={plot.summary} onChange={(event) => updatePlot(plot.id, { summary: event.target.value })} rows={3} />
         </Field>
-        <Field label="Premisa">
+        <Field label={t('plots.premise')}>
           <textarea className="textarea sm" value={plot.premise} onChange={(event) => updatePlot(plot.id, { premise: event.target.value })} rows={2} />
         </Field>
-        <Field label="Conflicto central">
+        <Field label={t('plots.centralConflict')}>
           <textarea className="textarea sm" value={plot.conflict} onChange={(event) => updatePlot(plot.id, { conflict: event.target.value })} rows={2} />
         </Field>
-        <Field label="Apuestas">
+        <Field label={t('plots.stakes')}>
           <textarea className="textarea sm" value={plot.stakes} onChange={(event) => updatePlot(plot.id, { stakes: event.target.value })} rows={2} />
         </Field>
-        <Field label="Tema">
+        <Field label={t('plots.theme')}>
           <input className="input sm" value={plot.theme} onChange={(event) => updatePlot(plot.id, { theme: event.target.value })} />
         </Field>
-        <Field label="Resolución">
+        <Field label={t('plots.resolution')}>
           <textarea className="textarea sm" value={plot.resolution} onChange={(event) => updatePlot(plot.id, { resolution: event.target.value })} rows={2} />
         </Field>
-        <div className="inspector-subhead"><Clock3 size={12} />Temporalidad</div>
+        <div className="inspector-subhead"><Clock3 size={12} />{t('plots.temporality')}</div>
         <div className="field-row">
-          <Field label="Inicio">
+          <Field label={t('plots.start')}>
             <input className="input sm" value={plot.temporalStart} onChange={(event) => updatePlot(plot.id, { temporalStart: event.target.value })} placeholder="Día 1 / 2026-09-14" />
           </Field>
-          <Field label="Fin">
+          <Field label={t('plots.end')}>
             <input className="input sm" value={plot.temporalEnd} onChange={(event) => updatePlot(plot.id, { temporalEnd: event.target.value })} placeholder="Día 7 / 2026-09-21" />
           </Field>
         </div>
-        <Field label="Personajes" className="mt-12">
-          <MultiSelect options={characterOptions} value={plot.characterIds} onChange={(characterIds) => updatePlot(plot.id, { characterIds })} placeholder="Vincular personajes" compact />
+        <Field label={t('plots.characters')} className="mt-12">
+          <MultiSelect options={characterOptions} value={plot.characterIds} onChange={(characterIds) => updatePlot(plot.id, { characterIds })} placeholder={t('plots.linkCharacters')} compact />
         </Field>
-        <Field label="Escenas">
-          <MultiSelect options={sceneOptions} value={plot.sceneIds} onChange={(sceneIds) => updatePlot(plot.id, { sceneIds })} placeholder="Vincular escenas" compact />
+        <Field label={t('plots.scenes')}>
+          <MultiSelect options={sceneOptions} value={plot.sceneIds} onChange={(sceneIds) => updatePlot(plot.id, { sceneIds })} placeholder={t('plots.linkScenes')} compact />
         </Field>
-        <Field label="Color">
+        <Field label={t('plots.color')}>
           <ColorPicker value={plot.color} onChange={(color) => updatePlot(plot.id, { color })} />
         </Field>
-        <Field label="Etiquetas">
+        <Field label={t('plots.tags')}>
           <TagInput value={plot.tags} onChange={(tags) => updatePlot(plot.id, { tags })} />
         </Field>
-        <div className="inspector-subhead"><Waypoints size={12} />Escenas vinculadas · {linkedScenes.length}</div>
+        <div className="inspector-subhead"><Waypoints size={12} />{t('plots.linkedScenes')} · {linkedScenes.length}</div>
         <div className="plot-linked-scenes">
           {linkedScenes.map((scene) => (
             <div className="plot-linked-scene" key={scene.id}>
@@ -437,7 +442,7 @@ function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
               <span className="faint">{formatNumber(scene.wordCount)}</span>
             </div>
           ))}
-          {!linkedScenes.length && <p className="form-empty-text">Sin escenas vinculadas.</p>}
+          {!linkedScenes.length && <p className="form-empty-text">{t('plots.noLinkedScenes')}</p>}
         </div>
       </div>
     </aside>
@@ -445,6 +450,7 @@ function PlotInspectorPanel({ onDelete }: { onDelete: () => void }) {
 }
 
 export function PlotsView() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const addPlot = useAppStore((state) => state.addPlot)
   const deletePlot = useAppStore((state) => state.deletePlot)
@@ -459,30 +465,30 @@ export function PlotsView() {
     <div className="plots-view">
       <header className="plots-toolbar">
         <div>
-          <div className="card-eyebrow">Narrativa</div>
-          <h1>Grafo de tramas</h1>
+          <div className="card-eyebrow">{t('plots.eyebrow')}</div>
+          <h1>{t('plots.title')}</h1>
         </div>
         <div className="plots-toolbar-center">
           <div className="segmented">
             <button className={mode === 'graph' ? 'active' : ''} onClick={() => setMode('graph')}>
               <Network size={11} style={{ verticalAlign: -1, marginRight: 4 }} />
-              Grafo
+              {t('plots.mode.graph')}
             </button>
             <button className={mode === 'timeline' ? 'active' : ''} onClick={() => setMode('timeline')}>
               <CalendarDays size={11} style={{ verticalAlign: -1, marginRight: 4 }} />
-              Cronología
+              {t('plots.mode.timeline')}
             </button>
           </div>
         </div>
         <div className="row">
           {mode === 'graph' && (
-            <button className="icon-btn sm" onClick={() => flow?.fitView({ padding: 0.3 })} title="Ajustar vista">
+            <button className="icon-btn sm" onClick={() => flow?.fitView({ padding: 0.3 })} title={t('plots.fitView')}>
               <Maximize2 size={14} />
             </button>
           )}
           <button className="btn btn-primary btn-sm" onClick={() => { setMode('graph'); addPlot() }}>
             <Plus size={13} />
-            Nueva trama
+            {t('plots.newPlot')}
           </button>
         </div>
       </header>
@@ -491,11 +497,11 @@ export function PlotsView() {
           {project.plots.length === 0 ? (
             <div className="empty-state plots-empty">
               <div className="empty-icon"><Network size={27} /></div>
-              <h2>Teje las líneas de tu novela</h2>
-              <p>Crea tramas, relaciónalas y descubre cómo se cruzan. Cada trama puede vincular personajes, escenas y una temporalidad propia.</p>
+              <h2>{t('plots.empty.title')}</h2>
+              <p>{t('plots.empty.description')}</p>
               <button className="btn btn-primary" onClick={() => addPlot()}>
                 <Plus size={14} />
-                Crear primera trama
+                {t('plots.empty.action')}
               </button>
             </div>
           ) : mode === 'graph' ? (
@@ -512,9 +518,9 @@ export function PlotsView() {
         onConfirm={() => {
           if (selectedPlotId) deletePlot(selectedPlotId)
         }}
-        title="Eliminar trama"
-        message="Se eliminará la trama, sus conexiones y se desvinculará de todas las escenas. Los personajes no se eliminarán."
-        confirmLabel="Eliminar trama"
+        title={t('plots.delete.title')}
+        message={t('plots.delete.message')}
+        confirmLabel={t('plots.delete.confirm')}
         danger
       />
     </div>

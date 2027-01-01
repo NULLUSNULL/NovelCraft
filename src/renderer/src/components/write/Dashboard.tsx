@@ -23,10 +23,12 @@ import {
   stripHtml
 } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ProjectForm, projectToForm } from '../project/ProjectManager'
 import { AppIcon } from '../AppIcon'
 
 export function Dashboard() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectDocument = useAppStore((state) => state.selectDocument)
   const setView = useAppStore((state) => state.setView)
@@ -50,7 +52,7 @@ export function Dashboard() {
       : scenes.find((scene) => scene.status === 'draft') || scenes[0]
   const continueChapter = continueScene ? project.nodes[continueScene.parentId] : undefined
   const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'Buenos días' : hour < 20 ? 'Buenas tardes' : 'Buenas noches'
+  const greeting = hour < 12 ? t('editor.dashboard.greetingMorning') : hour < 20 ? t('editor.dashboard.greetingAfternoon') : t('editor.dashboard.greetingEvening')
   const recentScenes = [...scenes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4)
   const recentNotes = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
 
@@ -66,21 +68,21 @@ export function Dashboard() {
               <span className="dot-sep" />
               <span>{project.language}</span>
               <span className="dot-sep" />
-              <span>{scenes.length} escenas</span>
+              <span>{scenes.length} {t('common.scenes')}</span>
             </div>
           </div>
           <div className="dashboard-header-actions">
             <button className="btn" onClick={() => setEditOpen(true)}>
               <Pencil size={14} />
-              Editar proyecto
+              {t('editor.dashboard.editProject')}
             </button>
             <button className="btn" onClick={() => setView('publish')}>
               <BookOpen size={14} />
-              Publicar
+              {t('editor.dashboard.publish')}
             </button>
             <button className="btn btn-primary" onClick={() => (continueScene ? selectDocument(continueScene.id) : addScene(getFirstChapterId(project)))}>
               <Feather size={14} />
-              Seguir escribiendo
+              {t('editor.dashboard.continueWriting')}
             </button>
           </div>
         </header>
@@ -107,16 +109,16 @@ export function Dashboard() {
             <div className="overview-content">
               <div className="overview-eyebrow">
                 <Sparkles size={12} />
-                Sinopsis
+                {t('editor.dashboard.synopsis')}
               </div>
               <p className="overview-synopsis">
-                {stripHtml(project.synopsis) || 'Aún no has escrito la sinopsis de tu novela. Añádela para darle un norte a la historia.'}
+                {stripHtml(project.synopsis) || t('editor.dashboard.synopsisEmpty')}
               </p>
               {project.description && <p className="overview-description">{project.description}</p>}
               <div className="overview-tags">
                 <span className="chip accent">{project.genre}</span>
-                <span className="chip">{formatNumber(words)} palabras</span>
-                <span className="chip">{project.plots.length} tramas</span>
+                <span className="chip">{formatNumber(words)} {t('common.words')}</span>
+                <span className="chip">{project.plots.length} {t('editor.dashboard.plots')}</span>
               </div>
             </div>
           </section>
@@ -124,8 +126,8 @@ export function Dashboard() {
           <section className="dashboard-card progress-card">
             <div className="card-heading-row">
               <div>
-                <div className="card-eyebrow">Objetivo</div>
-                <h2>Progreso de escritura</h2>
+                <div className="card-eyebrow">{t('editor.dashboard.goal')}</div>
+                <h2>{t('editor.dashboard.progressTitle')}</h2>
               </div>
               <Target size={17} className="accent" />
             </div>
@@ -133,29 +135,29 @@ export function Dashboard() {
               <div className="progress-ring" style={{ '--progress': `${progress * 3.6}deg`, '--ring-color': project.coverColor } as React.CSSProperties}>
                 <div className="progress-ring-inner">
                   <strong>{progress}%</strong>
-                  <span>completado</span>
+                  <span>{t('editor.dashboard.completed')}</span>
                 </div>
               </div>
               <div className="progress-breakdown">
                 <div>
                   <span className="progress-value">{formatNumber(words)}</span>
-                  <span className="progress-label">escritas</span>
+                  <span className="progress-label">{t('editor.dashboard.written')}</span>
                 </div>
                 <div>
                   <span className="progress-value">{formatNumber(remaining)}</span>
-                  <span className="progress-label">restantes</span>
+                  <span className="progress-label">{t('editor.dashboard.remaining')}</span>
                 </div>
                 <div>
                   <span className="progress-value">{formatNumber(project.wordGoal)}</span>
-                  <span className="progress-label">objetivo</span>
+                  <span className="progress-label">{t('editor.dashboard.goalLabel')}</span>
                 </div>
               </div>
             </div>
             <div className="progress-target-note">
               <Clock3 size={13} />
               {project.targetDate
-                ? `Fecha objetivo: ${new Date(project.targetDate).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`
-                : 'Define una fecha objetivo en los ajustes del proyecto.'}
+                ? `${t('editor.dashboard.targetDate')}: ${new Date(project.targetDate).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                : t('editor.dashboard.noTargetDate')}
             </div>
           </section>
         </div>
@@ -164,48 +166,48 @@ export function Dashboard() {
           <section className="dashboard-card continue-card">
             <div className="card-heading-row">
               <div>
-                <div className="card-eyebrow">Retomar</div>
-                <h2>{continueScene ? continueScene.title : 'Tu primera escena'}</h2>
+                <div className="card-eyebrow">{t('editor.dashboard.resume')}</div>
+                <h2>{continueScene ? continueScene.title : t('editor.dashboard.firstScene')}</h2>
               </div>
               <Feather size={17} className="accent" />
             </div>
             {continueScene ? (
               <>
                 <div className="continue-context">
-                  <span>{continueChapter?.title || 'Manuscrito'}</span>
+                  <span>{continueChapter?.title || t('editor.dashboard.manuscript')}</span>
                   <span className="dot-sep" />
-                  <span>{formatNumber(continueScene.wordCount)} palabras</span>
+                  <span>{formatNumber(continueScene.wordCount)} {t('common.words')}</span>
                   <span className={`chip ${continueScene.status === 'final' ? 'green' : 'accent'}`}>{continueScene.status}</span>
                 </div>
                 <p className="continue-excerpt">
-                  {stripHtml(continueScene.content).slice(0, 330) || continueScene.summary || 'Esta escena todavía está en blanco. Es un buen momento para empezar.'}
+                  {stripHtml(continueScene.content).slice(0, 330) || continueScene.summary || t('editor.dashboard.sceneBlank')}
                 </p>
                 <button className="btn btn-primary" onClick={() => selectDocument(continueScene.id)}>
-                  Continuar escribiendo
+                  {t('editor.dashboard.continue')}
                   <ArrowRight size={14} />
                 </button>
               </>
             ) : (
               <button className="btn btn-primary" onClick={() => addChapter()}>
-                Crear el primer capítulo
+                {t('editor.dashboard.createFirstChapter')}
               </button>
             )}
             <div className="quick-actions">
               <button onClick={() => addChapter()}>
                 <FilePlus2 size={14} />
-                Capítulo
+                {t('editor.dashboard.chapter')}
               </button>
               <button onClick={() => { const chapterId = getFirstChapterId(project); if (chapterId) selectDocument(chapterId) }}>
                 <BookOpen size={14} />
-                Manuscrito
+                {t('editor.dashboard.manuscript')}
               </button>
               <button onClick={() => addNote()}>
                 <NotebookPen size={14} />
-                Nota
+                {t('editor.dashboard.note')}
               </button>
               <button onClick={() => setView('codex')}>
                 <UsersRound size={14} />
-                Codex
+                {t('editor.dashboard.codex')}
               </button>
             </div>
           </section>
@@ -213,10 +215,10 @@ export function Dashboard() {
           <section className="dashboard-card">
             <div className="card-heading-row">
               <div>
-                <div className="card-eyebrow">Narrativa</div>
-                <h2>Tramas activas</h2>
+                <div className="card-eyebrow">{t('editor.dashboard.narrative')}</div>
+                <h2>{t('editor.dashboard.activePlots')}</h2>
               </div>
-              <button className="icon-btn sm" onClick={() => setView('plots')} title="Ver grafos">
+              <button className="icon-btn sm" onClick={() => setView('plots')} title={t('editor.dashboard.viewGraphs')}>
                 <Network size={14} />
               </button>
             </div>
@@ -233,7 +235,7 @@ export function Dashboard() {
                   <span className="plot-swatch" style={{ background: plot.color }} />
                   <span className="grow">
                     <span className="dashboard-plot-title">{plot.title}</span>
-                    <span className="dashboard-plot-meta">{plot.sceneIds.length} escenas · {plot.type}</span>
+                    <span className="dashboard-plot-meta">{plot.sceneIds.length} {t('common.scenes')} · {plot.type}</span>
                   </span>
                   <ArrowRight size={13} />
                 </button>
@@ -241,10 +243,10 @@ export function Dashboard() {
               {!activePlots.length && (
                 <div className="dashboard-empty">
                   <Network size={20} />
-                  <p>No hay tramas activas. Crea la primera para conectar tu historia.</p>
+                  <p>{t('editor.dashboard.noPlots')}</p>
                   <button className="btn sm" onClick={() => setView('plots')}>
                     <Plus size={12} />
-                    Ir a tramas
+                    {t('editor.dashboard.goToPlots')}
                   </button>
                 </div>
               )}
@@ -256,10 +258,10 @@ export function Dashboard() {
           <section className="dashboard-card">
             <div className="card-heading-row">
               <div>
-                <div className="card-eyebrow">Elenco</div>
-                <h2>Personajes</h2>
+                <div className="card-eyebrow">{t('editor.dashboard.cast')}</div>
+                <h2>{t('editor.dashboard.characters')}</h2>
               </div>
-              <button className="icon-btn sm" onClick={() => setView('codex')} title="Abrir codex">
+              <button className="icon-btn sm" onClick={() => setView('codex')} title={t('editor.dashboard.openCodex')}>
                 <ArrowRight size={14} />
               </button>
             </div>
@@ -281,14 +283,14 @@ export function Dashboard() {
                     {!character.avatar && initials(character.name)}
                   </span>
                   <span className="character-mini-name">{character.name.split(' ')[0]}</span>
-                  <span className="character-mini-role">{character.role.split('·')[0] || 'Personaje'}</span>
+                  <span className="character-mini-role">{character.role.split('·')[0] || t('editor.dashboard.character')}</span>
                 </button>
               ))}
               {!project.characters.length && (
                 <div className="dashboard-empty">
                   <UsersRound size={20} />
-                  <p>Da vida a tu historia creando tu primer personaje.</p>
-                  <button className="btn sm" onClick={() => setView('codex')}>Crear personaje</button>
+                  <p>{t('editor.dashboard.noCharacters')}</p>
+                  <button className="btn sm" onClick={() => setView('codex')}>{t('editor.dashboard.createCharacter')}</button>
                 </div>
               )}
             </div>
@@ -297,10 +299,10 @@ export function Dashboard() {
           <section className="dashboard-card">
             <div className="card-heading-row">
               <div>
-                <div className="card-eyebrow">Reciente</div>
-                <h2>Escenas</h2>
+                <div className="card-eyebrow">{t('editor.dashboard.recent')}</div>
+                <h2>{t('editor.dashboard.scenes')}</h2>
               </div>
-              <span className="faint" style={{ fontSize: 10 }}>{scenes.length} en total</span>
+              <span className="faint" style={{ fontSize: 10 }}>{scenes.length} {t('editor.dashboard.total')}</span>
             </div>
             <div className="recent-list">
               {recentScenes.map((scene) => (
@@ -316,8 +318,8 @@ export function Dashboard() {
               {!recentScenes.length && (
                 <div className="dashboard-empty">
                   <Feather size={20} />
-                  <p>Todavía no hay escenas escritas.</p>
-                  <button className="btn sm" onClick={() => addScene(getFirstChapterId(project))}>Escribir la primera</button>
+                  <p>{t('editor.dashboard.noScenes')}</p>
+                  <button className="btn sm" onClick={() => addScene(getFirstChapterId(project))}>{t('editor.dashboard.writeFirst')}</button>
                 </div>
               )}
             </div>
@@ -326,10 +328,10 @@ export function Dashboard() {
           <section className="dashboard-card">
             <div className="card-heading-row">
               <div>
-                <div className="card-eyebrow">Investigación</div>
-                <h2>Notas recientes</h2>
+                <div className="card-eyebrow">{t('editor.dashboard.research')}</div>
+                <h2>{t('editor.dashboard.recentNotes')}</h2>
               </div>
-              <button className="icon-btn sm" onClick={() => addNote()} title="Nueva nota">
+              <button className="icon-btn sm" onClick={() => addNote()} title={t('editor.dashboard.newNote')}>
                 <Plus size={14} />
               </button>
             </div>
@@ -339,15 +341,15 @@ export function Dashboard() {
                   <NotebookPen size={13} style={{ color: note.noteColor }} />
                   <span className="grow">
                     <span className="recent-title">{note.title}</span>
-                    <span className="recent-sub">{note.summary || 'Nota de investigación'}</span>
+                    <span className="recent-sub">{note.summary || t('editor.dashboard.noteSub')}</span>
                   </span>
                 </button>
               ))}
               {!recentNotes.length && (
                 <div className="dashboard-empty">
                   <NotebookPen size={20} />
-                  <p>Guarda referencias, ideas y documentación del mundo.</p>
-                  <button className="btn sm" onClick={() => addNote()}>Crear nota</button>
+                  <p>{t('editor.dashboard.noNotes')}</p>
+                  <button className="btn sm" onClick={() => addNote()}>{t('editor.dashboard.createNote')}</button>
                 </div>
               )}
             </div>
@@ -355,11 +357,11 @@ export function Dashboard() {
         </div>
 
         <footer className="dashboard-footer">
-          <span><MapPin size={11} /> {project.locations.length} ubicaciones</span>
-          <span>{project.items.length} ítems</span>
-          <span>{project.plots.length} tramas</span>
+          <span><MapPin size={11} /> {project.locations.length} {t('editor.dashboard.locations')}</span>
+          <span>{project.items.length} {t('editor.dashboard.items')}</span>
+          <span>{project.plots.length} {t('editor.dashboard.plots')}</span>
           <span className="grow" />
-          <span className="faint">NovelCraft · Estudio literario</span>
+          <span className="faint">{t('editor.dashboard.footer')}</span>
         </footer>
       </div>
       <ProjectForm

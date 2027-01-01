@@ -3,12 +3,13 @@ import { BookOpen, FileText, NotebookPen, RotateCcw, Trash2 } from 'lucide-react
 import type { TrashEntry } from '@shared/types'
 import { formatNumber, formatRelativeDate } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ConfirmDialog, Modal } from '../ui/Modal'
 
-const KIND_LABELS: Record<TrashEntry['kind'], string> = {
-  chapter: 'Capítulo',
-  scene: 'Escena',
-  note: 'Nota'
+const KIND_KEYS: Record<TrashEntry['kind'], string> = {
+  chapter: 'history.trashKind.chapter',
+  scene: 'history.trashKind.scene',
+  note: 'history.trashKind.note'
 }
 
 function entryWords(entry: TrashEntry): number {
@@ -22,6 +23,7 @@ function entryIcon(entry: TrashEntry) {
 }
 
 export function TrashDialog() {
+  const t = useT()
   const open = useAppStore((state) => state.trashOpen)
   const setOpen = useAppStore((state) => state.setTrashOpen)
   const project = useAppStore((state) => state.project)
@@ -36,8 +38,10 @@ export function TrashDialog() {
   const entries = project.trash
   const retentionLabel =
     retentionDays > 0
-      ? `Los documentos se conservan ${retentionDays} ${retentionDays === 1 ? 'día' : 'días'}.`
-      : 'La papelera conserva los documentos hasta que la vacíes.'
+      ? t('history.retentionDays')
+          .replace('{days}', String(retentionDays))
+          .replace('{label}', t(retentionDays === 1 ? 'history.retentionDay' : 'history.retentionDaysPlural'))
+      : t('history.retentionForever')
 
   return (
     <>
@@ -45,25 +49,25 @@ export function TrashDialog() {
         open={open}
         onClose={() => setOpen(false)}
         size="lg"
-        eyebrow="Papelera"
-        title="Documentos eliminados"
+        eyebrow={t('history.trash')}
+        title={t('history.deletedDocuments')}
         subtitle={retentionLabel}
         footer={
           <>
             <button className="btn btn-danger" onClick={() => setEmptyConfirm(true)} disabled={!entries.length}>
               <Trash2 size={13} />
-              Vaciar papelera
+              {t('history.emptyTrash')}
             </button>
             <span className="grow" />
-            <button className="btn" onClick={() => setOpen(false)}>Cerrar</button>
+            <button className="btn" onClick={() => setOpen(false)}>{t('history.close')}</button>
           </>
         }
       >
         <div className="trash-intro">
           <span className="trash-intro-icon"><Trash2 size={16} /></span>
           <div>
-            <strong>{entries.length} {entries.length === 1 ? 'documento' : 'documentos'}</strong>
-            <span>Restaura lo que necesites o elimínalo definitivamente.</span>
+            <strong>{entries.length} {t(entries.length === 1 ? 'history.documentOne' : 'history.documentMany')}</strong>
+            <span>{t('history.trashHint')}</span>
           </div>
         </div>
         {entries.length ? (
@@ -74,18 +78,18 @@ export function TrashDialog() {
                 <div className="trash-main">
                   <strong>{entry.title}</strong>
                   <small>
-                    {KIND_LABELS[entry.kind]}
-                    {entry.kind === 'chapter' && entry.nodes.length > 1 ? ` · ${entry.nodes.length - 1} escenas` : ''}
-                    {` · ${formatNumber(entryWords(entry))} palabras · Eliminado ${formatRelativeDate(entry.deletedAt)}`}
+                    {t(KIND_KEYS[entry.kind])}
+                    {entry.kind === 'chapter' && entry.nodes.length > 1 ? ` · ${entry.nodes.length - 1} ${t('history.trashKind.scene')}` : ''}
+                    {` · ${formatNumber(entryWords(entry))} ${t('history.wordsNow')} · ${formatRelativeDate(entry.deletedAt)}`}
                   </small>
                 </div>
                 <button className="btn sm" onClick={() => restoreTrashEntry(entry.id)}>
                   <RotateCcw size={12} />
-                  Restaurar
+                  {t('history.restore')}
                 </button>
                 <button
                   className="icon-btn sm danger"
-                  title="Eliminar definitivamente"
+                  title={t('history.deletePermanently')}
                   onClick={() => setDeleting(entry)}
                 >
                   <Trash2 size={14} />
@@ -96,8 +100,8 @@ export function TrashDialog() {
         ) : (
           <div className="trash-empty">
             <Trash2 size={22} />
-            <strong>La papelera está vacía</strong>
-            <p>Los capítulos y documentos que elimines aparecerán aquí.</p>
+            <strong>{t('history.trashEmpty')}</strong>
+            <p>{t('history.trashEmptyHint')}</p>
           </div>
         )}
       </Modal>
@@ -107,7 +111,7 @@ export function TrashDialog() {
         onConfirm={() => {
           if (deleting) deleteTrashEntry(deleting.id)
         }}
-        title="Eliminar definitivamente"
+        title={t('history.deletePermanently')}
         message={`«${deleting?.title || ''}» se borrará para siempre. Esta acción no se puede deshacer.`}
         confirmLabel="Eliminar"
         danger
@@ -116,9 +120,9 @@ export function TrashDialog() {
         open={emptyConfirm}
         onClose={() => setEmptyConfirm(false)}
         onConfirm={emptyTrash}
-        title="Vaciar papelera"
-        message={`Se eliminarán definitivamente ${entries.length} ${entries.length === 1 ? 'documento' : 'documentos'}. Esta acción no se puede deshacer.`}
-        confirmLabel="Vaciar papelera"
+        title={t('history.emptyTrash')}
+        message={t('history.emptyTrashMessage').replace('{count}', String(entries.length)).replace('{label}', t(entries.length === 1 ? 'history.documentOne' : 'history.documentMany'))}
+        confirmLabel={t('history.emptyTrash')}
         danger
       />
     </>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { buildProjectContext } from '@shared/project'
 import { useAppStore } from '../store/useAppStore'
+import { useT } from '../i18n'
 
 interface ChatMessage {
   id: string
@@ -23,12 +24,7 @@ interface ChatMessage {
   error?: boolean
 }
 
-const SUGGESTIONS = [
-  '¿Detectas incoherencias en la cronología de mi novela?',
-  'Resume la trama principal y sus conflictos abiertos.',
-  'Propón tres giros que encajen con el tema.',
-  'Analiza la voz de mi protagonista y cómo hacerla más distintiva.'
-]
+const SUGGESTION_KEYS = ['ai.suggestion.1', 'ai.suggestion.2', 'ai.suggestion.3', 'ai.suggestion.4']
 
 function MessageText({ text }: { text: string }) {
   const blocks = text.split(/\n{2,}/)
@@ -75,6 +71,7 @@ function inline(text: string): React.ReactNode {
 }
 
 export function AiAssistant() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectedDocumentId = useAppStore((state) => state.selectedDocumentId)
   const settings = useAppStore((state) => state.settings)
@@ -143,7 +140,7 @@ export function AiAssistant() {
         setMessages((current) =>
           current.map((message) =>
             message.id === event.requestId
-              ? { ...message, content: event.error || 'Error de la IA', error: true }
+              ? { ...message, content: event.error || t('ai.error'), error: true }
               : message
           )
         )
@@ -240,15 +237,15 @@ export function AiAssistant() {
             <Sparkles size={14} />
           </span>
           <div>
-            <strong>Asistente literario</strong>
-            <span>{provider ? `${provider.name} · ${provider.model}` : 'Sin proveedor configurado'}</span>
+            <strong>{t('ai.literaryAssistant')}</strong>
+            <span>{provider ? `${provider.name} · ${provider.model}` : t('ai.noProvider')}</span>
           </div>
         </div>
         <div className="row">
-          <button className="icon-btn sm" onClick={() => setSettingsOpen(true)} title="Configurar IA">
+          <button className="icon-btn sm" onClick={() => setSettingsOpen(true)} title={t('ai.configureAi')}>
             <Settings2 size={14} />
           </button>
-          <button className="icon-btn sm" onClick={clear} title="Borrar conversación" disabled={!messages.length}>
+          <button className="icon-btn sm" onClick={clear} title={t('ai.clearConversation')} disabled={!messages.length}>
             <Trash2 size={13} />
           </button>
         </div>
@@ -257,11 +254,11 @@ export function AiAssistant() {
       <div className="ai-context-bar">
         <span className="ai-context-item">
           <Check size={10} />
-          Proyecto
+          {t('ai.project')}
         </span>
-        {settings.ai.includeManuscript && <span className="ai-context-item">Manuscrito</span>}
-        {settings.ai.includeCodex && <span className="ai-context-item">Codex</span>}
-        {settings.ai.includePlots && <span className="ai-context-item">Tramas</span>}
+        {settings.ai.includeManuscript && <span className="ai-context-item">{t('ai.manuscript')}</span>}
+        {settings.ai.includeCodex && <span className="ai-context-item">{t('ai.codex')}</span>}
+        {settings.ai.includePlots && <span className="ai-context-item">{t('ai.plots')}</span>}
         {selectedNode && <span className="ai-context-item active">{selectedNode.title}</span>}
         <span className="ai-context-size">{Math.round(contextLength / 1000)}k</span>
       </div>
@@ -272,20 +269,20 @@ export function AiAssistant() {
             <div className="ai-welcome-orb">
               <WandSparkles size={23} />
             </div>
-            <h3>Tu editor de confianza</h3>
+            <h3>{t('ai.welcomeTitle')}</h3>
             <p>
-              Conozco la estructura, los personajes, las tramas y el documento activo. Pregúntame lo que necesites para desbloquear la historia.
+              {t('ai.welcomeText')}
             </p>
             {!provider && (
               <button className="btn btn-primary sm" onClick={() => setSettingsOpen(true)}>
-                Configurar un modelo de IA
+                {t('ai.configureModel')}
               </button>
             )}
             <div className="ai-suggestions">
-              {SUGGESTIONS.map((suggestion) => (
-                <button key={suggestion} onClick={() => void send(suggestion)} disabled={!provider}>
+              {SUGGESTION_KEYS.map((key) => (
+                <button key={key} onClick={() => void send(t(key))} disabled={!provider}>
                   <MessageSquare size={12} />
-                  <span>{suggestion}</span>
+                  <span>{t(key)}</span>
                 </button>
               ))}
             </div>
@@ -298,7 +295,7 @@ export function AiAssistant() {
             </div>
             <div className="chat-content">
               <div className="chat-meta">
-                <span>{message.role === 'assistant' ? 'Asistente' : 'Tú'}</span>
+                <span>{message.role === 'assistant' ? t('ai.assistant') : t('ai.you')}</span>
                 {message.role === 'assistant' && streaming && message.id === requestId && (
                   <span className="chat-typing">
                     <i />
@@ -308,12 +305,12 @@ export function AiAssistant() {
                 )}
               </div>
               <div className="chat-text">
-                {message.content ? <MessageText text={message.content} /> : <span className="chat-placeholder">Pensando con el contexto de tu novela...</span>}
+                {message.content ? <MessageText text={message.content} /> : <span className="chat-placeholder">{t('ai.thinking')}</span>}
               </div>
               {message.role === 'assistant' && message.content && !streaming && (
                 <button className="chat-copy" onClick={() => void copy(message)}>
                   {copiedId === message.id ? <Check size={11} /> : <Copy size={11} />}
-                  {copiedId === message.id ? 'Copiado' : 'Copiar'}
+                  {copiedId === message.id ? t('ai.copied') : t('ai.copy')}
                 </button>
               )}
             </div>
@@ -324,8 +321,8 @@ export function AiAssistant() {
       <div className="ai-composer">
         {!provider && (
           <div className="ai-provider-warning">
-            No hay ningún modelo configurado.
-            <button onClick={() => setSettingsOpen(true)}>Abrir ajustes</button>
+            {t('ai.noModel')}
+            <button onClick={() => setSettingsOpen(true)}>{t('ai.openSettings')}</button>
           </div>
         )}
         <div className={`ai-input-wrap ${streaming ? 'streaming' : ''}`}>
@@ -333,7 +330,7 @@ export function AiAssistant() {
             ref={textareaRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder={provider ? 'Pregunta, planifica o pide ayuda con la escena...' : 'Configura un proveedor para conversar'}
+            placeholder={provider ? t('ai.inputPlaceholder') : t('ai.inputPlaceholderNoProvider')}
             rows={3}
             disabled={!provider}
             onKeyDown={(event) => {
@@ -344,13 +341,13 @@ export function AiAssistant() {
             }}
           />
           <div className="ai-input-actions">
-            <span className="ai-input-hint">Enter para enviar · Shift+Enter salto</span>
+            <span className="ai-input-hint">{t('ai.inputHint')}</span>
             {streaming ? (
-              <button className="ai-send-btn stop" onClick={stop} title="Detener">
+              <button className="ai-send-btn stop" onClick={stop} title={t('ai.stop')}>
                 <Square size={12} />
               </button>
             ) : (
-              <button className="ai-send-btn" onClick={() => void send()} disabled={!draft.trim() || !provider} title="Enviar">
+              <button className="ai-send-btn" onClick={() => void send()} disabled={!draft.trim() || !provider} title={t('ai.send')}>
                 <ArrowUp size={15} />
               </button>
             )}
@@ -358,7 +355,7 @@ export function AiAssistant() {
         </div>
         <div className="ai-disclaimer">
           <Sparkles size={10} />
-          La IA puede equivocarse. Revisa siempre sus propuestas.
+          {t('ai.disclaimer')}
         </div>
       </div>
     </div>

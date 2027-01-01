@@ -3,15 +3,24 @@ import { CalendarClock, MapPin, Package, Search, UserRound, UsersRound } from 'l
 import type { EntityKind } from '@shared/types'
 import { initials } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 
-const CATEGORY_LABELS: Record<EntityKind, string> = {
-  character: 'Personajes',
-  location: 'Ubicaciones',
-  item: 'Ítems',
-  event: 'Sucesos'
+const CATEGORY_LABEL_KEYS: Record<EntityKind, string> = {
+  character: 'codex.category.characters',
+  location: 'codex.category.locations',
+  item: 'codex.category.items',
+  event: 'codex.category.events'
+}
+
+const CATEGORY_EMPTY_KEYS: Record<EntityKind, string> = {
+  character: 'codex.empty.characters',
+  location: 'codex.empty.locations',
+  item: 'codex.empty.items',
+  event: 'codex.empty.events'
 }
 
 export function CodexSidebar() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const category = useAppStore((state) => state.codexCategory)
   const selectedEntity = useAppStore((state) => state.selectedEntity)
@@ -44,6 +53,8 @@ export function CodexSidebar() {
 
   if (!project) return null
 
+  const categoryLabel = t(CATEGORY_LABEL_KEYS[category])
+
   const add = (): void => {
     if (category === 'character') addCharacter()
     else if (category === 'location') addLocation()
@@ -59,30 +70,30 @@ export function CodexSidebar() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={`Buscar ${CATEGORY_LABELS[category].toLowerCase()}...`}
+            placeholder={`${t('codex.searchPrefix')} ${categoryLabel.toLowerCase()}...`}
           />
         </div>
-        <button className="icon-btn sm" onClick={add} title={`Nuevo elemento en ${CATEGORY_LABELS[category]}`}>
+        <button className="icon-btn sm" onClick={add} title={`${t('codex.newElementIn')} ${categoryLabel}`}>
           <span style={{ fontSize: 17, lineHeight: 1 }}>+</span>
         </button>
       </div>
       <div className="sidebar-scroll">
         <div className="segmented codex-tabs">
           <button className={category === 'character' ? 'active' : ''} onClick={() => setCodexCategory('character')}>
-            Personajes
+            {t('codex.tab.characters')}
           </button>
           <button className={category === 'location' ? 'active' : ''} onClick={() => setCodexCategory('location')}>
-            Lugares
+            {t('codex.tab.locations')}
           </button>
           <button className={category === 'item' ? 'active' : ''} onClick={() => setCodexCategory('item')}>
-            Ítems
+            {t('codex.tab.items')}
           </button>
           <button className={category === 'event' ? 'active' : ''} onClick={() => setCodexCategory('event')}>
-            Sucesos
+            {t('codex.tab.events')}
           </button>
         </div>
         <div className="sidebar-section-label">
-          {CATEGORY_LABELS[category]} · {filtered.length}
+          {categoryLabel} · {filtered.length}
         </div>
         <div className="entity-list">
           {filtered.map((entity) => {
@@ -107,7 +118,7 @@ export function CodexSidebar() {
                   </span>
                   <span className="entity-main">
                     <span className="entity-name">{character.name}</span>
-                    <span className="entity-sub">{character.role || 'Sin rol definido'}</span>
+                    <span className="entity-sub">{character.role || t('codex.character.noRole')}</span>
                   </span>
                   <span className="entity-dot" style={{ background: character.color }} />
                 </button>
@@ -117,8 +128,8 @@ export function CodexSidebar() {
             const Icon = category === 'location' ? MapPin : category === 'event' ? CalendarClock : Package
             const sub =
               category === 'event'
-                ? (generic as (typeof project.events)[number]).when || 'Sin fecha'
-                : generic.type || 'Sin categoría'
+                ? (generic as (typeof project.events)[number]).when || t('plots.timeline.noDate')
+                : generic.type || t('codex.location.noType')
             return (
               <button
                 className={`entity-row ${selected ? 'selected' : ''}`}
@@ -141,16 +152,16 @@ export function CodexSidebar() {
               <div className="sidebar-empty-icon">
                 {category === 'character' ? <UsersRound size={19} /> : category === 'location' ? <MapPin size={19} /> : <Package size={19} />}
               </div>
-              <h3>{query ? 'Sin resultados' : `Sin ${CATEGORY_LABELS[category].toLowerCase()}`}</h3>
+              <h3>{query ? t('codex.noResults') : t(CATEGORY_EMPTY_KEYS[category])}</h3>
               <p>
                 {query
-                  ? 'Prueba con otro término.'
-                  : 'Crea fichas para mantener la coherencia de tu mundo.'}
+                  ? t('codex.tryAnotherTerm')
+                  : t('codex.createSheetsHint')}
               </p>
               {!query && (
                 <button className="btn sm mt-12" onClick={add}>
                   <UserRound size={12} />
-                  Crear ficha
+                  {t('codex.createSheet')}
                 </button>
               )}
             </div>
@@ -160,19 +171,19 @@ export function CodexSidebar() {
       <div className="sidebar-footer codex-footer">
         <div className="codex-stat">
           <span>{project.characters.length}</span>
-          <small>Personajes</small>
+          <small>{t('codex.tab.characters')}</small>
         </div>
         <div className="codex-stat">
           <span>{project.locations.length}</span>
-          <small>Lugares</small>
+          <small>{t('codex.tab.locations')}</small>
         </div>
         <div className="codex-stat">
           <span>{project.items.length}</span>
-          <small>Ítems</small>
+          <small>{t('codex.tab.items')}</small>
         </div>
         <div className="codex-stat">
           <span>{project.events.length}</span>
-          <small>Sucesos</small>
+          <small>{t('codex.tab.events')}</small>
         </div>
       </div>
     </>

@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown, ImagePlus, Plus, Search, Trash2, X } from 'lucide-react'
 import { initials } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { AppIcon } from '../AppIcon'
 
 export function Field({
@@ -50,8 +51,8 @@ export function MultiSelect({
   options,
   value,
   onChange,
-  placeholder = 'Seleccionar...',
-  emptyLabel = 'No hay elementos disponibles',
+  placeholder,
+  emptyLabel,
   compact = false
 }: {
   options: MultiOption[]
@@ -61,6 +62,7 @@ export function MultiSelect({
   emptyLabel?: string
   compact?: boolean
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [position, setPosition] = useState({ top: 0, left: 0, width: 260 })
@@ -119,7 +121,7 @@ export function MultiSelect({
         onClick={() => setOpen(!open)}
       >
         <div className="multi-trigger-content">
-          {value.length === 0 && <span className="multi-placeholder">{placeholder}</span>}
+          {value.length === 0 && <span className="multi-placeholder">{placeholder ?? t('common.select')}</span>}
           {value.slice(0, 2).map((id) => {
             const option = options.find((item) => item.id === id)
             if (!option) return null
@@ -142,7 +144,7 @@ export function MultiSelect({
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Filtrar..."
+                placeholder={t('common.filter')}
                 autoFocus
               />
             </div>
@@ -167,11 +169,11 @@ export function MultiSelect({
                   </button>
                 )
               })}
-              {!filtered.length && <div className="multi-empty">{emptyLabel}</div>}
+              {!filtered.length && <div className="multi-empty">{emptyLabel ?? t('common.noItems')}</div>}
             </div>
             {value.length > 0 && (
               <button type="button" className="multi-clear" onClick={() => onChange([])}>
-                Limpiar selección
+                {t('common.clearSelection')}
               </button>
             )}
           </div>,
@@ -184,12 +186,13 @@ export function MultiSelect({
 export function TagInput({
   value,
   onChange,
-  placeholder = 'Añadir etiqueta...'
+  placeholder
 }: {
   value: string[]
   onChange: (next: string[]) => void
   placeholder?: string
 }) {
+  const t = useT()
   const [text, setText] = useState('')
   const add = (): void => {
     const cleaned = text.trim().replace(/^#/, '')
@@ -202,7 +205,7 @@ export function TagInput({
       {value.map((tag) => (
         <span className="tag" key={tag}>
           {tag}
-          <button type="button" onClick={() => onChange(value.filter((item) => item !== tag))} aria-label={`Quitar ${tag}`}>
+          <button type="button" onClick={() => onChange(value.filter((item) => item !== tag))} aria-label={t('common.removeTag')}>
             <X size={10} />
           </button>
         </span>
@@ -218,7 +221,7 @@ export function TagInput({
           if (event.key === 'Backspace' && !text && value.length) onChange(value.slice(0, -1))
         }}
         onBlur={add}
-        placeholder={value.length ? '' : placeholder}
+        placeholder={value.length ? '' : placeholder ?? t('common.addTag')}
       />
     </div>
   )
@@ -227,6 +230,7 @@ export function TagInput({
 const SWATCHES = ['#d7a568', '#ca7c6b', '#82a58d', '#7f95b0', '#a586b4', '#67a0a0', '#c4915b', '#a15f72']
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const t = useT()
   return (
     <div className="color-picker">
       {SWATCHES.map((color) => (
@@ -236,10 +240,10 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (val
           className={`color-swatch ${value.toLowerCase() === color.toLowerCase() ? 'active' : ''}`}
           style={{ background: color }}
           onClick={() => onChange(color)}
-          aria-label={`Color ${color}`}
+          aria-label={`${t('common.color')} ${color}`}
         />
       ))}
-      <label className="color-custom" title="Color personalizado">
+      <label className="color-custom" title={t('common.customColor')}>
         <input type="color" value={value} onChange={(event) => onChange(event.target.value)} />
         <Plus size={11} />
       </label>
@@ -260,12 +264,13 @@ export function ImageUpload({
   round?: boolean
   size?: number
 }) {
+  const t = useT()
   const pushToast = useAppStore((state) => state.pushToast)
   const handleFile = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
     if (!file) return
     if (file.size > 4 * 1024 * 1024) {
-      pushToast('La imagen debe pesar menos de 4 MB.', 'error')
+      pushToast(t('common.imageTooLarge'), 'error')
       return
     }
     const reader = new FileReader()
@@ -278,7 +283,7 @@ export function ImageUpload({
       style={{ width: size, height: size, backgroundImage: value ? `url(${value})` : undefined }}
     >
       {!value && <span className="image-initials">{initials(name || '?')}</span>}
-      <label className="image-upload-overlay" title="Cambiar imagen">
+      <label className="image-upload-overlay" title={t('common.changeImage')}>
         <input type="file" accept="image/*" onChange={handleFile} />
         <ImagePlus size={16} />
       </label>
@@ -287,7 +292,7 @@ export function ImageUpload({
           type="button"
           className="image-remove"
           onClick={() => onChange('')}
-          title="Quitar imagen"
+          title={t('common.removeImage')}
         >
           <Trash2 size={12} />
         </button>
@@ -343,17 +348,18 @@ export function CoverUpload({
   compact?: boolean
   className?: string
 }) {
+  const t = useT()
   const pushToast = useAppStore((state) => state.pushToast)
   const handleFile = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      pushToast('Selecciona un archivo de imagen.', 'error')
+      pushToast(t('common.selectImageFile'), 'error')
       return
     }
     if (file.size > 8 * 1024 * 1024) {
-      pushToast('La portada debe pesar menos de 8 MB.', 'error')
+      pushToast(t('common.coverTooLarge'), 'error')
       return
     }
     try {
@@ -368,25 +374,25 @@ export function CoverUpload({
       style={{ width, height, background: value ? undefined : color }}
     >
       {value ? (
-        <img className="cover-upload-image" src={value} alt={`Portada de ${title || 'la novela'}`} />
+        <img className="cover-upload-image" src={value} alt={`${t('common.coverAlt')}${title ? ` · ${title}` : ''}`} />
       ) : (
         <div className="cover-upload-fallback">
           <AppIcon className="cover-upload-mark" />
-          {!compact && <strong>{title || 'Tu novela'}</strong>}
-          {!compact && <small>{author || 'Autor/a'}</small>}
+          {!compact && <strong>{title || t('common.yourNovel')}</strong>}
+          {!compact && <small>{author || t('common.author')}</small>}
         </div>
       )}
-      <label className="cover-upload-overlay" title={value ? 'Cambiar foto de portada' : 'Subir foto de portada'}>
+      <label className="cover-upload-overlay" title={value ? t('common.changeCoverPhoto') : t('common.uploadCoverPhoto')}>
         <input type="file" accept="image/*" onChange={(event) => void handleFile(event)} />
         <ImagePlus size={compact ? 13 : 16} />
-        {!compact && <span>{value ? 'Cambiar foto' : 'Subir foto'}</span>}
+        {!compact && <span>{value ? t('common.changePhoto') : t('common.uploadPhoto')}</span>}
       </label>
       {value && (
         <button
           type="button"
           className="image-remove cover-remove"
           onClick={() => onChange('')}
-          title="Quitar foto de portada"
+          title={t('common.removeCoverPhoto')}
         >
           <Trash2 size={12} />
         </button>

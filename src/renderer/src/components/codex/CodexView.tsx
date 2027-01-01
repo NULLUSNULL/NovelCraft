@@ -23,27 +23,28 @@ import {
   scenesForLocation
 } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ColorPicker, EmptyPanel, Field, ImageUpload, MultiSelect, TagInput } from '../ui/Form'
 import { ConfirmDialog } from '../ui/Modal'
 
-const EVENT_TYPE_LABELS: Record<WorldEvent['type'], string> = {
-  batalla: 'Batalla',
-  muerte: 'Muerte',
-  revelacion: 'Revelación',
-  viaje: 'Viaje',
-  politico: 'Político',
-  romance: 'Romance',
-  catastrofe: 'Catástrofe',
-  ritual: 'Ritual',
-  encuentro: 'Encuentro',
-  otro: 'Otro'
+const EVENT_TYPE_KEYS: Record<WorldEvent['type'], string> = {
+  batalla: 'codex.eventType.batalla',
+  muerte: 'codex.eventType.muerte',
+  revelacion: 'codex.eventType.revelacion',
+  viaje: 'codex.eventType.viaje',
+  politico: 'codex.eventType.politico',
+  romance: 'codex.eventType.romance',
+  catastrofe: 'codex.eventType.catastrofe',
+  ritual: 'codex.eventType.ritual',
+  encuentro: 'codex.eventType.encuentro',
+  otro: 'codex.eventType.otro'
 }
 
-const EVENT_IMPORTANCE_LABELS: Record<WorldEvent['importance'], string> = {
-  menor: 'Menor',
-  notable: 'Notable',
-  mayor: 'Mayor',
-  clave: 'Clave'
+const EVENT_IMPORTANCE_KEYS: Record<WorldEvent['importance'], string> = {
+  menor: 'codex.importance.menor',
+  notable: 'codex.importance.notable',
+  mayor: 'codex.importance.mayor',
+  clave: 'codex.importance.clave'
 }
 
 function SectionCard({
@@ -75,8 +76,9 @@ function Appearances({
   scenes: Array<{ id: string; title: string; wordCount: number; status: string; chapterTitle: string }>
   onOpen: (id: string) => void
 }) {
+  const t = useT()
   if (!scenes.length) {
-    return <p className="form-empty-text">Todavía no aparece en ninguna escena.</p>
+    return <p className="form-empty-text">{t('codex.noAppearances')}</p>
   }
   return (
     <div className="appearance-list">
@@ -96,6 +98,7 @@ function Appearances({
 }
 
 export function CodexView() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectedEntity = useAppStore((state) => state.selectedEntity)
   const category = useAppStore((state) => state.codexCategory)
@@ -153,7 +156,7 @@ export function CodexView() {
       title: scene.title,
       wordCount: scene.wordCount,
       status: scene.status,
-      chapterTitle: project.nodes[scene.parentId]?.title || 'Sin capítulo'
+      chapterTitle: project.nodes[scene.parentId]?.title || t('codex.noChapter')
     }))
 
   const deleteCurrent = (): void => {
@@ -164,20 +167,21 @@ export function CodexView() {
   }
 
   if (!character && !location && !item && !event) {
-    const labels = { character: 'personajes', location: 'ubicaciones', item: 'ítems', event: 'sucesos' }
+    const emptyKeys = { character: 'codex.empty.characters', location: 'codex.empty.locations', item: 'codex.empty.items', event: 'codex.empty.events' }
+    const createKeys = { character: 'codex.create.character', location: 'codex.create.location', item: 'codex.create.item', event: 'codex.create.event' }
     return (
       <div className="view">
         <EmptyPanel
           icon={category === 'character' ? <UsersRound size={27} /> : category === 'location' ? <MapPin size={27} /> : category === 'event' ? <CalendarClock size={27} /> : <Package size={27} />}
-          title={`Sin ${labels[category]}`}
-          description="Crea fichas ricas en metadatos para que cada elemento de tu historia tenga coherencia y profundidad."
+          title={t(emptyKeys[category])}
+          description={t('codex.empty.description')}
           action={
             <button
               className="btn btn-primary"
               onClick={() => (category === 'character' ? addCharacter() : category === 'location' ? addLocation() : category === 'event' ? addEvent() : addItem())}
             >
               <Plus size={14} />
-              Crear {category === 'character' ? 'personaje' : category === 'location' ? 'ubicación' : category === 'event' ? 'suceso' : 'ítem'}
+              {t(createKeys[category])}
             </button>
           }
         />
@@ -208,15 +212,15 @@ export function CodexView() {
               <div className="grow">
                 <div className="entity-eyebrow">
                   <UserRound size={12} />
-                  Personaje
+                  {t('codex.character.kind')}
                   <span className="entity-eyebrow-dot" />
-                  {character.role || 'Sin rol definido'}
+                  {character.role || t('codex.character.noRole')}
                 </div>
                 <input
                   className="entity-title-input"
                   value={character.name}
                   onChange={(event) => updateCharacter(character.id, { name: event.target.value })}
-                  aria-label="Nombre del personaje"
+                  aria-label={t('codex.character.nameAria')}
                 />
                 <div className="entity-header-tags">
                   {character.tags.slice(0, 4).map((tag) => (
@@ -224,16 +228,16 @@ export function CodexView() {
                       {tag}
                     </span>
                   ))}
-                  {!character.tags.length && <span className="faint" style={{ fontSize: 11 }}>Añade etiquetas para organizar el codex.</span>}
+                  {!character.tags.length && <span className="faint" style={{ fontSize: 11 }}>{t('codex.character.tagsHint')}</span>}
                 </div>
               </div>
             </div>
             <div className="row">
               <button className="btn sm" onClick={() => addCharacter()}>
                 <Plus size={13} />
-                Nuevo
+                {t('codex.new')}
               </button>
-              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title="Eliminar personaje">
+              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title={t('codex.character.delete')}>
                 <Trash2 size={15} />
               </button>
             </div>
@@ -241,72 +245,72 @@ export function CodexView() {
 
           <div className="entity-layout">
             <div className="entity-main-column">
-              <SectionCard title="Identidad" icon={<UserRound size={14} />}>
+              <SectionCard title={t('codex.identity')} icon={<UserRound size={14} />}>
                 <div className="field-row">
-                  <Field label="Nombre">
+                  <Field label={t('codex.name')}>
                     <input className="input" value={character.name} onChange={(event) => updateCharacter(character.id, { name: event.target.value })} />
                   </Field>
-                  <Field label="Rol narrativo">
-                    <input className="input" value={character.role} onChange={(event) => updateCharacter(character.id, { role: event.target.value })} placeholder="Protagonista, aliado..." />
+                  <Field label={t('codex.character.narrativeRole')}>
+                    <input className="input" value={character.role} onChange={(event) => updateCharacter(character.id, { role: event.target.value })} placeholder={t('codex.character.narrativeRolePlaceholder')} />
                   </Field>
                 </div>
                 <div className="field-row">
-                  <Field label="Edad">
+                  <Field label={t('codex.character.age')}>
                     <input className="input" value={character.age} onChange={(event) => updateCharacter(character.id, { age: event.target.value })} />
                   </Field>
-                  <Field label="Género">
-                    <input className="input" value={character.pronouns} onChange={(event) => updateCharacter(character.id, { pronouns: event.target.value })} placeholder="femenino, masculino, no binario..." />
+                  <Field label={t('codex.character.gender')}>
+                    <input className="input" value={character.pronouns} onChange={(event) => updateCharacter(character.id, { pronouns: event.target.value })} placeholder={t('codex.character.genderPlaceholder')} />
                   </Field>
                 </div>
-                <Field label="Ocupación">
+                <Field label={t('codex.character.occupation')}>
                   <input className="input" value={character.occupation} onChange={(event) => updateCharacter(character.id, { occupation: event.target.value })} />
                 </Field>
-                <Field label="Apariencia">
-                  <textarea className="textarea" value={character.appearance} onChange={(event) => updateCharacter(character.id, { appearance: event.target.value })} placeholder="Rasgos físicos, forma de vestir, gestos recurrentes..." />
+                <Field label={t('codex.character.appearance')}>
+                  <textarea className="textarea" value={character.appearance} onChange={(event) => updateCharacter(character.id, { appearance: event.target.value })} placeholder={t('codex.character.appearancePlaceholder')} />
                 </Field>
-                <Field label="Etiquetas">
+                <Field label={t('codex.tags')}>
                   <TagInput value={character.tags} onChange={(tags) => updateCharacter(character.id, { tags })} />
                 </Field>
-                <Field label="Color de ficha">
+                <Field label={t('codex.sheetColor')}>
                   <ColorPicker value={character.color} onChange={(color) => updateCharacter(character.id, { color })} />
                 </Field>
               </SectionCard>
 
-              <SectionCard title="Psicología y voz" icon={<Sparkles size={14} />}>
-                <Field label="Personalidad">
-                  <textarea className="textarea" value={character.personality} onChange={(event) => updateCharacter(character.id, { personality: event.target.value })} placeholder="Luces y sombras, contradicciones, manías..." />
+              <SectionCard title={t('codex.character.psychology')} icon={<Sparkles size={14} />}>
+                <Field label={t('codex.character.personality')}>
+                  <textarea className="textarea" value={character.personality} onChange={(event) => updateCharacter(character.id, { personality: event.target.value })} placeholder={t('codex.character.personalityPlaceholder')} />
                 </Field>
-                <Field label="Motivación profunda">
+                <Field label={t('codex.character.motivation')}>
                   <textarea className="textarea" value={character.motivation} onChange={(event) => updateCharacter(character.id, { motivation: event.target.value })} />
                 </Field>
                 <div className="field-row">
-                  <Field label="Objetivo externo">
+                  <Field label={t('codex.character.externalGoal')}>
                     <textarea className="textarea" value={character.goal} onChange={(event) => updateCharacter(character.id, { goal: event.target.value })} />
                   </Field>
-                  <Field label="Conflicto interno">
+                  <Field label={t('codex.character.internalConflict')}>
                     <textarea className="textarea" value={character.conflict} onChange={(event) => updateCharacter(character.id, { conflict: event.target.value })} />
                   </Field>
                 </div>
-                <Field label="Voz y manera de hablar">
-                  <textarea className="textarea" value={character.voice} onChange={(event) => updateCharacter(character.id, { voice: event.target.value })} placeholder="Ritmo, vocabulario, tics, qué evita decir..." />
+                <Field label={t('codex.character.voice')}>
+                  <textarea className="textarea" value={character.voice} onChange={(event) => updateCharacter(character.id, { voice: event.target.value })} placeholder={t('codex.character.voicePlaceholder')} />
                 </Field>
-                <Field label="Secreto">
+                <Field label={t('codex.character.secret')}>
                   <textarea className="textarea" value={character.secret} onChange={(event) => updateCharacter(character.id, { secret: event.target.value })} />
                 </Field>
               </SectionCard>
 
-              <SectionCard title="Historia y arco" icon={<BookOpen size={14} />}>
-                <Field label="Pasado">
+              <SectionCard title={t('codex.character.storyArc')} icon={<BookOpen size={14} />}>
+                <Field label={t('codex.character.backstory')}>
                   <textarea className="textarea" value={character.backstory} onChange={(event) => updateCharacter(character.id, { backstory: event.target.value })} />
                 </Field>
-                <Field label="Arco de transformación">
+                <Field label={t('codex.character.arc')}>
                   <textarea className="textarea" value={character.arc} onChange={(event) => updateCharacter(character.id, { arc: event.target.value })} />
                 </Field>
               </SectionCard>
             </div>
 
             <div className="entity-side-column">
-              <SectionCard title="Relaciones" icon={<UsersRound size={14} />}>
+              <SectionCard title={t('codex.character.relationships')} icon={<UsersRound size={14} />}>
                 <div className="relationship-list">
                   {relationships.map((relationship) => (
                     <div className="relationship-row" key={relationship.id}>
@@ -321,7 +325,7 @@ export function CodexView() {
                           )
                         }
                       >
-                        <option value="">Seleccionar personaje</option>
+                        <option value="">{t('codex.character.selectCharacter')}</option>
                         {availableCharacters.map((other) => (
                           <option key={other.id} value={other.id}>
                             {other.name}
@@ -338,12 +342,12 @@ export function CodexView() {
                             )
                           )
                         }
-                        placeholder="Tipo de relación"
+                        placeholder={t('codex.character.relationshipType')}
                       />
                       <button
                         className="icon-btn sm danger"
                         onClick={() => updateRelationships(relationships.filter((entry) => entry.id !== relationship.id))}
-                        title="Eliminar relación"
+                        title={t('codex.character.deleteRelationship')}
                       >
                         <X size={12} />
                       </button>
@@ -361,15 +365,15 @@ export function CodexView() {
                   }
                 >
                   <Plus size={12} />
-                  Añadir relación
+                  {t('codex.character.addRelationship')}
                 </button>
               </SectionCard>
 
-              <SectionCard title="Apariciones">
+              <SectionCard title={t('codex.appearances')}>
                 <Appearances scenes={appearances} onOpen={openScene} />
               </SectionCard>
 
-              <SectionCard title="Tramas vinculadas">
+              <SectionCard title={t('codex.character.linkedPlots')}>
                 {relatedPlots.length ? (
                   <div className="linked-plot-list">
                     {relatedPlots.map((plot) => (
@@ -380,13 +384,13 @@ export function CodexView() {
                     ))}
                   </div>
                 ) : (
-                  <p className="form-empty-text">Sin tramas vinculadas.</p>
+                  <p className="form-empty-text">{t('codex.character.noLinkedPlots')}</p>
                 )}
               </SectionCard>
 
               <div className="entity-meta-foot">
-                <span>Creado {new Date(character.createdAt).toLocaleDateString('es-ES')}</span>
-                <span>Editado {new Date(character.updatedAt).toLocaleDateString('es-ES')}</span>
+                <span>{t('codex.created')} {new Date(character.createdAt).toLocaleDateString('es-ES')}</span>
+                <span>{t('codex.edited')} {new Date(character.updatedAt).toLocaleDateString('es-ES')}</span>
               </div>
             </div>
           </div>
@@ -395,9 +399,9 @@ export function CodexView() {
           open={confirmDelete}
           onClose={() => setConfirmDelete(false)}
           onConfirm={deleteCurrent}
-          title="Eliminar personaje"
-          message={`Se eliminará «${character.name}» y se desvinculará de todas las escenas y tramas.`}
-          confirmLabel="Eliminar personaje"
+          title={t('codex.character.delete')}
+          message={t('codex.character.deleteMessage').replace('{name}', character.name)}
+          confirmLabel={t('codex.character.delete')}
           danger
         />
       </div>
@@ -416,41 +420,41 @@ export function CodexView() {
               <div className="grow">
                 <div className="entity-eyebrow">
                   <MapPin size={12} />
-                  Ubicación
+                  {t('codex.location.kind')}
                   <span className="entity-eyebrow-dot" />
-                  {location.type || 'Sin tipo'}
+                  {location.type || t('codex.location.noType')}
                 </div>
-                <input className="entity-title-input" value={location.name} onChange={(event) => updateLocation(location.id, { name: event.target.value })} aria-label="Nombre de la ubicación" />
+                <input className="entity-title-input" value={location.name} onChange={(event) => updateLocation(location.id, { name: event.target.value })} aria-label={t('codex.location.nameAria')} />
                 <div className="entity-header-tags">
                   {location.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
                 </div>
               </div>
             </div>
             <div className="row">
-              <button className="btn sm" onClick={() => addLocation()}><Plus size={13} />Nueva</button>
-              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title="Eliminar ubicación"><Trash2 size={15} /></button>
+              <button className="btn sm" onClick={() => addLocation()}><Plus size={13} />{t('codex.newF')}</button>
+              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title={t('codex.location.delete')}><Trash2 size={15} /></button>
             </div>
           </header>
           <div className="entity-layout">
             <div className="entity-main-column">
-              <SectionCard title="Identidad" icon={<MapPin size={14} />}>
+              <SectionCard title={t('codex.identity')} icon={<MapPin size={14} />}>
                 <div className="field-row">
-                  <Field label="Nombre"><input className="input" value={location.name} onChange={(event) => updateLocation(location.id, { name: event.target.value })} /></Field>
-                  <Field label="Tipo de lugar"><input className="input" value={location.type} onChange={(event) => updateLocation(location.id, { type: event.target.value })} placeholder="Ciudad, bosque, interior..." /></Field>
+                  <Field label={t('codex.name')}><input className="input" value={location.name} onChange={(event) => updateLocation(location.id, { name: event.target.value })} /></Field>
+                  <Field label={t('codex.location.placeType')}><input className="input" value={location.type} onChange={(event) => updateLocation(location.id, { type: event.target.value })} placeholder={t('codex.location.placeTypePlaceholder')} /></Field>
                 </div>
-                <Field label="Descripción"><textarea className="textarea" value={location.description} onChange={(event) => updateLocation(location.id, { description: event.target.value })} /></Field>
-                <Field label="Atmósfera sensorial"><textarea className="textarea" value={location.atmosphere} onChange={(event) => updateLocation(location.id, { atmosphere: event.target.value })} placeholder="Olores, sonidos, luz, temperatura..." /></Field>
-                <Field label="Etiquetas"><TagInput value={location.tags} onChange={(tags) => updateLocation(location.id, { tags })} /></Field>
-                <Field label="Color de ficha"><ColorPicker value={location.color} onChange={(color) => updateLocation(location.id, { color })} /></Field>
+                <Field label={t('codex.description')}><textarea className="textarea" value={location.description} onChange={(event) => updateLocation(location.id, { description: event.target.value })} /></Field>
+                <Field label={t('codex.location.atmosphere')}><textarea className="textarea" value={location.atmosphere} onChange={(event) => updateLocation(location.id, { atmosphere: event.target.value })} placeholder={t('codex.location.atmospherePlaceholder')} /></Field>
+                <Field label={t('codex.tags')}><TagInput value={location.tags} onChange={(tags) => updateLocation(location.id, { tags })} /></Field>
+                <Field label={t('codex.sheetColor')}><ColorPicker value={location.color} onChange={(color) => updateLocation(location.id, { color })} /></Field>
               </SectionCard>
-              <SectionCard title="Historia y significado" icon={<BookOpen size={14} />}>
-                <Field label="Historia del lugar"><textarea className="textarea" value={location.history} onChange={(event) => updateLocation(location.id, { history: event.target.value })} /></Field>
-                <Field label="Significado narrativo"><textarea className="textarea" value={location.significance} onChange={(event) => updateLocation(location.id, { significance: event.target.value })} /></Field>
+              <SectionCard title={t('codex.location.storyMeaning')} icon={<BookOpen size={14} />}>
+                <Field label={t('codex.location.history')}><textarea className="textarea" value={location.history} onChange={(event) => updateLocation(location.id, { history: event.target.value })} /></Field>
+                <Field label={t('codex.narrativeSignificance')}><textarea className="textarea" value={location.significance} onChange={(event) => updateLocation(location.id, { significance: event.target.value })} /></Field>
               </SectionCard>
             </div>
             <div className="entity-side-column">
-              <SectionCard title="Apariciones"><Appearances scenes={appearances} onOpen={openScene} /></SectionCard>
-              <SectionCard title="Ítems vinculados">
+              <SectionCard title={t('codex.appearances')}><Appearances scenes={appearances} onOpen={openScene} /></SectionCard>
+              <SectionCard title={t('codex.location.linkedItems')}>
                 {relatedItems.length ? (
                   <div className="linked-plot-list">
                     {relatedItems.map((entity) => (
@@ -460,10 +464,10 @@ export function CodexView() {
                       </div>
                     ))}
                   </div>
-                ) : <p className="form-empty-text">Ningún ítem está asociado a este lugar.</p>}
+                ) : <p className="form-empty-text">{t('codex.location.noLinkedItems')}</p>}
               </SectionCard>
               <div className="entity-meta-foot">
-                <span>Editado {new Date(location.updatedAt).toLocaleDateString('es-ES')}</span>
+                <span>{t('codex.edited')} {new Date(location.updatedAt).toLocaleDateString('es-ES')}</span>
               </div>
             </div>
           </div>
@@ -472,9 +476,9 @@ export function CodexView() {
           open={confirmDelete}
           onClose={() => setConfirmDelete(false)}
           onConfirm={deleteCurrent}
-          title="Eliminar ubicación"
-          message={`Se eliminará «${location.name}» y se desvinculará de las escenas e ítems.`}
-          confirmLabel="Eliminar ubicación"
+          title={t('codex.location.delete')}
+          message={t('codex.location.deleteMessage').replace('{name}', location.name)}
+          confirmLabel={t('codex.location.delete')}
           danger
         />
       </div>
@@ -499,17 +503,17 @@ export function CodexView() {
               <div className="grow">
                 <div className="entity-eyebrow">
                   <CalendarClock size={12} />
-                  Suceso
+                  {t('codex.event.kind')}
                   <span className="entity-eyebrow-dot" />
-                  {EVENT_TYPE_LABELS[currentEvent.type]}
+                  {t(EVENT_TYPE_KEYS[currentEvent.type])}
                   <span className="entity-eyebrow-dot" />
-                  {EVENT_IMPORTANCE_LABELS[currentEvent.importance]}
+                  {t(EVENT_IMPORTANCE_KEYS[currentEvent.importance])}
                 </div>
                 <input
                   className="entity-title-input"
                   value={currentEvent.name}
                   onChange={(changed) => updateEvent(currentEvent.id, { name: changed.target.value })}
-                  aria-label="Nombre del suceso"
+                  aria-label={t('codex.event.nameAria')}
                 />
                 <div className="entity-header-tags">
                   {currentEvent.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
@@ -517,96 +521,96 @@ export function CodexView() {
               </div>
             </div>
             <div className="row">
-              <button className="btn sm" onClick={() => addEvent()}><Plus size={13} />Nuevo</button>
-              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title="Eliminar suceso"><Trash2 size={15} /></button>
+              <button className="btn sm" onClick={() => addEvent()}><Plus size={13} />{t('codex.new')}</button>
+              <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title={t('codex.event.delete')}><Trash2 size={15} /></button>
             </div>
           </header>
           <div className="entity-layout">
             <div className="entity-main-column">
-              <SectionCard title="Qué ocurre" icon={<CalendarClock size={14} />}>
+              <SectionCard title={t('codex.event.whatHappens')} icon={<CalendarClock size={14} />}>
                 <div className="field-row">
-                  <Field label="Nombre del suceso">
+                  <Field label={t('codex.event.nameAria')}>
                     <input className="input" value={currentEvent.name} onChange={(changed) => updateEvent(currentEvent.id, { name: changed.target.value })} />
                   </Field>
-                  <Field label="Tipo de suceso">
+                  <Field label={t('codex.event.eventType')}>
                     <select className="input" value={currentEvent.type} onChange={(changed) => updateEvent(currentEvent.id, { type: changed.target.value as WorldEvent['type'] })}>
-                      {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                      {Object.entries(EVENT_TYPE_KEYS).map(([value, key]) => (
+                        <option key={value} value={value}>{t(key)}</option>
                       ))}
                     </select>
                   </Field>
                 </div>
                 <div className="field-row">
-                  <Field label="Importancia narrativa">
+                  <Field label={t('codex.event.importance')}>
                     <select className="input" value={currentEvent.importance} onChange={(changed) => updateEvent(currentEvent.id, { importance: changed.target.value as WorldEvent['importance'] })}>
-                      {Object.entries(EVENT_IMPORTANCE_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                      {Object.entries(EVENT_IMPORTANCE_KEYS).map(([value, key]) => (
+                        <option key={value} value={value}>{t(key)}</option>
                       ))}
                     </select>
                   </Field>
-                  <Field label="Estado">
+                  <Field label={t('codex.event.status')}>
                     <select className="input" value={currentEvent.status} onChange={(changed) => updateEvent(currentEvent.id, { status: changed.target.value as WorldEvent['status'] })}>
-                      <option value="planeado">Planeado</option>
-                      <option value="escrito">Escrito</option>
-                      <option value="descartado">Descartado</option>
+                      <option value="planeado">{t('codex.event.status.planned')}</option>
+                      <option value="escrito">{t('codex.event.status.written')}</option>
+                      <option value="descartado">{t('codex.event.status.discarded')}</option>
                     </select>
                   </Field>
                 </div>
-                <Field label="Resumen">
-                  <textarea className="textarea" value={currentEvent.summary} onChange={(changed) => updateEvent(currentEvent.id, { summary: changed.target.value })} placeholder="Qué pasa, quién lo provoca y qué se resuelve..." />
+                <Field label={t('codex.event.summary')}>
+                  <textarea className="textarea" value={currentEvent.summary} onChange={(changed) => updateEvent(currentEvent.id, { summary: changed.target.value })} placeholder={t('codex.event.summaryPlaceholder')} />
                 </Field>
               </SectionCard>
-              <SectionCard title="Cuándo y dónde">
+              <SectionCard title={t('codex.event.whenAndWhere')}>
                 <div className="field-row">
-                  <Field label="Momento en la historia">
-                    <input className="input" value={currentEvent.when} onChange={(changed) => updateEvent(currentEvent.id, { when: changed.target.value })} placeholder="Año 3, invierno, capítulo 7..." />
+                  <Field label={t('codex.event.moment')}>
+                    <input className="input" value={currentEvent.when} onChange={(changed) => updateEvent(currentEvent.id, { when: changed.target.value })} placeholder={t('codex.event.momentPlaceholder')} />
                   </Field>
-                  <Field label="Duración">
-                    <input className="input" value={currentEvent.duration} onChange={(changed) => updateEvent(currentEvent.id, { duration: changed.target.value })} placeholder="Una noche, tres días..." />
+                  <Field label={t('codex.event.duration')}>
+                    <input className="input" value={currentEvent.duration} onChange={(changed) => updateEvent(currentEvent.id, { duration: changed.target.value })} placeholder={t('codex.event.durationPlaceholder')} />
                   </Field>
                 </div>
-                <Field label="Ubicación">
+                <Field label={t('codex.event.location')}>
                   <MultiSelect
                     options={placeOptions}
                     value={currentEvent.placeId ? [currentEvent.placeId] : []}
                     onChange={(next) => updateEvent(currentEvent.id, { placeId: next[0] || '' })}
-                    placeholder="Sin ubicación"
+                    placeholder={t('codex.event.noLocation')}
                   />
                 </Field>
-                <Field label="Participantes">
+                <Field label={t('codex.event.participants')}>
                   <MultiSelect
                     options={participantOptions}
                     value={currentEvent.participantIds}
                     onChange={(next) => updateEvent(currentEvent.id, { participantIds: next })}
-                    placeholder="Sin participantes"
+                    placeholder={t('codex.event.noParticipants')}
                   />
                 </Field>
-                <Field label="Punto de vista">
-                  <input className="input" value={currentEvent.pov} onChange={(changed) => updateEvent(currentEvent.id, { pov: changed.target.value })} placeholder="Quién lo narra o lo presencia" />
+                <Field label={t('codex.event.pov')}>
+                  <input className="input" value={currentEvent.pov} onChange={(changed) => updateEvent(currentEvent.id, { pov: changed.target.value })} placeholder={t('codex.event.povPlaceholder')} />
                 </Field>
               </SectionCard>
-              <SectionCard title="Causa y consecuencias">
-                <Field label="Causa">
-                  <textarea className="textarea" value={currentEvent.cause} onChange={(changed) => updateEvent(currentEvent.id, { cause: changed.target.value })} placeholder="Qué lo provoca" />
+              <SectionCard title={t('codex.event.causeAndConsequences')}>
+                <Field label={t('codex.event.cause')}>
+                  <textarea className="textarea" value={currentEvent.cause} onChange={(changed) => updateEvent(currentEvent.id, { cause: changed.target.value })} placeholder={t('codex.event.causePlaceholder')} />
                 </Field>
-                <Field label="Consecuencias">
-                  <textarea className="textarea" value={currentEvent.consequences} onChange={(changed) => updateEvent(currentEvent.id, { consequences: changed.target.value })} placeholder="Qué cambia después de este suceso" />
+                <Field label={t('codex.event.consequences')}>
+                  <textarea className="textarea" value={currentEvent.consequences} onChange={(changed) => updateEvent(currentEvent.id, { consequences: changed.target.value })} placeholder={t('codex.event.consequencesPlaceholder')} />
                 </Field>
-                <Field label="Etiquetas"><TagInput value={currentEvent.tags} onChange={(tags) => updateEvent(currentEvent.id, { tags })} /></Field>
-                <Field label="Color de ficha"><ColorPicker value={currentEvent.color} onChange={(color) => updateEvent(currentEvent.id, { color })} /></Field>
+                <Field label={t('codex.tags')}><TagInput value={currentEvent.tags} onChange={(tags) => updateEvent(currentEvent.id, { tags })} /></Field>
+                <Field label={t('codex.sheetColor')}><ColorPicker value={currentEvent.color} onChange={(color) => updateEvent(currentEvent.id, { color })} /></Field>
               </SectionCard>
             </div>
             <div className="entity-side-column">
-              <SectionCard title="Ficha rápida">
+              <SectionCard title={t('codex.event.quickSheet')}>
                 <div className="entity-meta-list">
-                  <div><span>Cuándo</span><strong>{currentEvent.when || '—'}</strong></div>
-                  <div><span>Dónde</span><strong>{place?.name || '—'}</strong></div>
-                  <div><span>Participantes</span><strong>{participants.length ? participants.map((entity) => entity.name).join(', ') : '—'}</strong></div>
-                  <div><span>Importancia</span><strong>{EVENT_IMPORTANCE_LABELS[currentEvent.importance]}</strong></div>
+                  <div><span>{t('codex.event.when')}</span><strong>{currentEvent.when || '—'}</strong></div>
+                  <div><span>{t('codex.event.where')}</span><strong>{place?.name || '—'}</strong></div>
+                  <div><span>{t('codex.event.participants')}</span><strong>{participants.length ? participants.map((entity) => entity.name).join(', ') : '—'}</strong></div>
+                  <div><span>{t('codex.event.importanceLabel')}</span><strong>{t(EVENT_IMPORTANCE_KEYS[currentEvent.importance])}</strong></div>
                 </div>
               </SectionCard>
               <div className="entity-meta-foot">
-                <span>Editado {new Date(currentEvent.updatedAt).toLocaleDateString('es-ES')}</span>
+                <span>{t('codex.edited')} {new Date(currentEvent.updatedAt).toLocaleDateString('es-ES')}</span>
               </div>
             </div>
           </div>
@@ -615,9 +619,9 @@ export function CodexView() {
           open={confirmDelete}
           onClose={() => setConfirmDelete(false)}
           onConfirm={deleteCurrent}
-          title="Eliminar suceso"
-          message={`Se eliminará «${currentEvent.name}» del códex.`}
-          confirmLabel="Eliminar suceso"
+          title={t('codex.event.delete')}
+          message={t('codex.event.deleteMessage').replace('{name}', currentEvent.name)}
+          confirmLabel={t('codex.event.delete')}
           danger
         />
       </div>
@@ -638,57 +642,57 @@ export function CodexView() {
             <div className="grow">
               <div className="entity-eyebrow">
                 <Package size={12} />
-                Ítem
+                {t('codex.item.kind')}
                 <span className="entity-eyebrow-dot" />
-                {currentItem.type || 'Sin tipo'}
+                {currentItem.type || t('codex.location.noType')}
               </div>
-              <input className="entity-title-input" value={currentItem.name} onChange={(event) => updateItem(currentItem.id, { name: event.target.value })} aria-label="Nombre del ítem" />
+              <input className="entity-title-input" value={currentItem.name} onChange={(event) => updateItem(currentItem.id, { name: event.target.value })} aria-label={t('codex.item.nameAria')} />
               <div className="entity-header-tags">
                 {currentItem.tags.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
               </div>
             </div>
           </div>
           <div className="row">
-            <button className="btn sm" onClick={() => addItem()}><Plus size={13} />Nuevo</button>
-            <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title="Eliminar ítem"><Trash2 size={15} /></button>
+            <button className="btn sm" onClick={() => addItem()}><Plus size={13} />{t('codex.new')}</button>
+            <button className="icon-btn danger" onClick={() => setConfirmDelete(true)} title={t('codex.item.delete')}><Trash2 size={15} /></button>
           </div>
         </header>
         <div className="entity-layout">
           <div className="entity-main-column">
-            <SectionCard title="Identidad" icon={<Package size={14} />}>
+            <SectionCard title={t('codex.identity')} icon={<Package size={14} />}>
               <div className="field-row">
-                <Field label="Nombre"><input className="input" value={currentItem.name} onChange={(event) => updateItem(currentItem.id, { name: event.target.value })} /></Field>
-                <Field label="Tipo de objeto"><input className="input" value={currentItem.type} onChange={(event) => updateItem(currentItem.id, { type: event.target.value })} placeholder="Artefacto, documento, arma..." /></Field>
+                <Field label={t('codex.name')}><input className="input" value={currentItem.name} onChange={(event) => updateItem(currentItem.id, { name: event.target.value })} /></Field>
+                <Field label={t('codex.item.objectType')}><input className="input" value={currentItem.type} onChange={(event) => updateItem(currentItem.id, { type: event.target.value })} placeholder={t('codex.item.objectTypePlaceholder')} /></Field>
               </div>
-              <Field label="Descripción"><textarea className="textarea" value={currentItem.description} onChange={(event) => updateItem(currentItem.id, { description: event.target.value })} /></Field>
-              <Field label="Origen"><textarea className="textarea" value={currentItem.origin} onChange={(event) => updateItem(currentItem.id, { origin: event.target.value })} /></Field>
-              <Field label="Significado narrativo"><textarea className="textarea" value={currentItem.significance} onChange={(event) => updateItem(currentItem.id, { significance: event.target.value })} /></Field>
-              <Field label="Etiquetas"><TagInput value={currentItem.tags} onChange={(tags) => updateItem(currentItem.id, { tags })} /></Field>
-              <Field label="Color de ficha"><ColorPicker value={currentItem.color} onChange={(color) => updateItem(currentItem.id, { color })} /></Field>
+              <Field label={t('codex.description')}><textarea className="textarea" value={currentItem.description} onChange={(event) => updateItem(currentItem.id, { description: event.target.value })} /></Field>
+              <Field label={t('codex.item.origin')}><textarea className="textarea" value={currentItem.origin} onChange={(event) => updateItem(currentItem.id, { origin: event.target.value })} /></Field>
+              <Field label={t('codex.narrativeSignificance')}><textarea className="textarea" value={currentItem.significance} onChange={(event) => updateItem(currentItem.id, { significance: event.target.value })} /></Field>
+              <Field label={t('codex.tags')}><TagInput value={currentItem.tags} onChange={(tags) => updateItem(currentItem.id, { tags })} /></Field>
+              <Field label={t('codex.sheetColor')}><ColorPicker value={currentItem.color} onChange={(color) => updateItem(currentItem.id, { color })} /></Field>
             </SectionCard>
-            <SectionCard title="Localización y posesión">
-              <Field label="En poder de">
+            <SectionCard title={t('codex.item.locationAndOwnership')}>
+              <Field label={t('codex.item.heldBy')}>
                 <MultiSelect
                   options={holderOptions}
                   value={currentItem.currentHolderId ? [currentItem.currentHolderId] : []}
                   onChange={(next) => updateItem(currentItem.id, { currentHolderId: next[0] || '' })}
-                  placeholder="Sin propietario"
+                  placeholder={t('codex.item.noOwner')}
                 />
               </Field>
-              <Field label="Ubicado en">
+              <Field label={t('codex.item.locatedIn')}>
                 <MultiSelect
                   options={locationOptions}
                   value={currentItem.locationId ? [currentItem.locationId] : []}
                   onChange={(next) => updateItem(currentItem.id, { locationId: next[0] || '' })}
-                  placeholder="Sin ubicación"
+                  placeholder={t('codex.event.noLocation')}
                 />
               </Field>
             </SectionCard>
           </div>
           <div className="entity-side-column">
-            <SectionCard title="Apariciones"><Appearances scenes={appearances} onOpen={openScene} /></SectionCard>
+            <SectionCard title={t('codex.appearances')}><Appearances scenes={appearances} onOpen={openScene} /></SectionCard>
             <div className="entity-meta-foot">
-              <span>Editado {new Date(currentItem.updatedAt).toLocaleDateString('es-ES')}</span>
+              <span>{t('codex.edited')} {new Date(currentItem.updatedAt).toLocaleDateString('es-ES')}</span>
             </div>
           </div>
         </div>
@@ -697,9 +701,9 @@ export function CodexView() {
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         onConfirm={deleteCurrent}
-        title="Eliminar ítem"
-        message={`Se eliminará «${currentItem.name}» y se desvinculará de las escenas.`}
-        confirmLabel="Eliminar ítem"
+        title={t('codex.item.delete')}
+        message={t('codex.item.deleteMessage').replace('{name}', currentItem.name)}
+        confirmLabel={t('codex.item.delete')}
         danger
       />
     </div>

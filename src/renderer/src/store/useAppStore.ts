@@ -36,6 +36,7 @@ import {
   nowIso
 } from '@shared/project'
 import { emptyCharacter, emptyEvent, emptyItem, emptyLocation, emptyPlot, emptyPlotEdge } from '../lib/factories'
+import { translate } from '../i18n'
 
 export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 export type ToastTone = 'info' | 'success' | 'error'
@@ -262,6 +263,14 @@ export const useAppStore = create<AppState>()(
     collapsedChapters: {},
 
     bootstrap: async () => {
+      const splashStart = Date.now()
+      const SPLASH_MIN_MS = 3200
+      const holdSplash = async (): Promise<void> => {
+        const elapsed = Date.now() - splashStart
+        if (elapsed < SPLASH_MIN_MS) {
+          await new Promise((resolve) => setTimeout(resolve, SPLASH_MIN_MS - elapsed))
+        }
+      }
       try {
         const [settings, appInfo, library] = await Promise.all([
           window.novelcraft.getSettings(),
@@ -272,7 +281,6 @@ export const useAppStore = create<AppState>()(
           state.settings = settings
           state.appInfo = appInfo
           state.library = library
-          state.booted = true
         })
         const recent = [...library].sort((a, b) => b.lastOpenedAt.localeCompare(a.lastOpenedAt))[0]
         if (settings.general.reopenLastProject && recent) {
@@ -282,7 +290,12 @@ export const useAppStore = create<AppState>()(
             state.projectManagerOpen = true
           })
         }
+        await holdSplash()
+        set((state) => {
+          state.booted = true
+        })
       } catch (error) {
+        await holdSplash()
         set((state) => {
           state.bootError = normalizeError(error)
           state.booted = true
@@ -314,13 +327,13 @@ export const useAppStore = create<AppState>()(
         state.revision = 0
         state.inspectorTab = 'scene'
       })
-      get().pushToast('Proyecto creado. Tu historia empieza aquí.', 'success')
+      get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.projectCreated'), 'success')
     },
 
     updateProjectFromInput: async (projectId, input) => {
       const clean: ProjectUpdateInput = {
         ...input,
-        title: input.title.trim() || 'Novela sin título',
+        title: input.title.trim() || (get().settings.general.language === 'en' ? 'Untitled novel' : 'Novela sin título'),
         author: input.author.trim(),
         wordGoal: Math.max(0, Number(input.wordGoal) || 80000),
         targetDate: input.targetDate || ''
@@ -341,7 +354,7 @@ export const useAppStore = create<AppState>()(
           state.library = library
         })
       }
-      get().pushToast('Proyecto actualizado.', 'success')
+      get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.projectUpdated'), 'success')
     },
 
     createDemo: async () => {
@@ -359,7 +372,7 @@ export const useAppStore = create<AppState>()(
         state.savedAt = nowIso()
         state.revision = 0
       })
-      get().pushToast('Proyecto de ejemplo abierto.', 'success')
+      get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.sampleOpened'), 'success')
     },
 
     openProjectById: async (id) => {
@@ -408,7 +421,7 @@ export const useAppStore = create<AppState>()(
           state.selectedDocumentId = ''
         }
       })
-      get().pushToast('Proyecto eliminado.', 'info')
+      get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.projectDeleted'), 'info')
     },
 
     importProject: async () => {
@@ -416,7 +429,7 @@ export const useAppStore = create<AppState>()(
         const entry = await window.novelcraft.importProject()
         if (entry) {
           await get().refreshLibrary()
-          get().pushToast('Proyecto importado correctamente.', 'success')
+          get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.projectImported'), 'success')
           await get().openProjectById(entry.id)
         }
       } catch (error) {
@@ -576,7 +589,8 @@ export const useAppStore = create<AppState>()(
     addChapter: () => {
       const project = get().project
       if (!project) return null
-      const chapter = createDocument('chapter', MANUSCRIPT_ID, nextDocumentTitle(project, MANUSCRIPT_ID, 'Capítulo'), getNextOrder(project, MANUSCRIPT_ID))
+      const chapterPrefix = get().settings.general.language === 'en' ? 'Chapter' : 'Capítulo'
+      const chapter = createDocument('chapter', MANUSCRIPT_ID, nextDocumentTitle(project, MANUSCRIPT_ID, chapterPrefix), getNextOrder(project, MANUSCRIPT_ID))
       set((state) => {
         if (!state.project) return
         state.project.nodes[chapter.id] = chapter
@@ -593,7 +607,8 @@ export const useAppStore = create<AppState>()(
     addScene: (chapterId) => {
       const project = get().project
       if (!project?.nodes[chapterId]) return null
-      const scene = createDocument('scene', chapterId, nextDocumentTitle(project, chapterId, 'Escena'), getNextOrder(project, chapterId), {
+      const scenePrefix = get().settings.general.language === 'en' ? 'Scene' : 'Escena'
+      const scene = createDocument('scene', chapterId, nextDocumentTitle(project, chapterId, scenePrefix), getNextOrder(project, chapterId), {
         status: 'draft'
       })
       set((state) => {
@@ -611,7 +626,8 @@ export const useAppStore = create<AppState>()(
     addNote: () => {
       const project = get().project
       if (!project) return null
-      const note = createDocument('note', RESEARCH_ID, nextDocumentTitle(project, RESEARCH_ID, 'Nota'), getNextOrder(project, RESEARCH_ID), {
+      const notePrefix = get().settings.general.language === 'en' ? 'Note' : 'Nota'
+      const note = createDocument('note', RESEARCH_ID, nextDocumentTitle(project, RESEARCH_ID, notePrefix), getNextOrder(project, RESEARCH_ID), {
         noteColor: '#82a58d',
         content: '<p></p>'
       })
@@ -667,7 +683,7 @@ export const useAppStore = create<AppState>()(
         state.project.updatedAt = timestamp
         setDirtyState(state)
       })
-      if (duplicatedIds.length) get().pushToast('Documento duplicado.', 'success')
+      if (duplicatedIds.length) get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.documentDuplicated'), 'success')
     },
 
     deleteNode: (id) => {
@@ -725,7 +741,7 @@ export const useAppStore = create<AppState>()(
         entry.parentId !== RESEARCH_ID &&
         !project.nodes[entry.parentId]
       ) {
-        get().pushToast('No se puede restaurar: el documento contenedor ya no existe.', 'error')
+        get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.restoreNoContainer'), 'error')
         return
       }
       set((state) => {
@@ -749,7 +765,7 @@ export const useAppStore = create<AppState>()(
         state.view = 'write'
         setDirtyState(state)
       })
-      get().pushToast(`«${entry.title}» restaurado.`, 'success')
+      get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.restored').replace('{title}', entry.title), 'success')
     },
 
     deleteTrashEntry: (id) => {
@@ -763,7 +779,7 @@ export const useAppStore = create<AppState>()(
         state.project.updatedAt = nowIso()
         setDirtyState(state)
       })
-      if (removed) get().pushToast('Documento eliminado definitivamente.', 'success')
+      if (removed) get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.deletedPermanently'), 'success')
     },
 
     emptyTrash: () => {
@@ -775,7 +791,7 @@ export const useAppStore = create<AppState>()(
         state.project.updatedAt = nowIso()
         setDirtyState(state)
       })
-      if (emptied) get().pushToast('Papelera vaciada.', 'success')
+      if (emptied) get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.trashEmptied'), 'success')
     },
 
     moveNode: (id, parentId, index) => {
@@ -1104,7 +1120,7 @@ export const useAppStore = create<AppState>()(
           state.saveStatus = 'error'
           state.saveError = normalizeError(error)
         })
-        get().pushToast(`No se pudo guardar: ${normalizeError(error)}`, 'error')
+        get().pushToast(translate(get().settings.general.language === 'en' ? 'en' : 'es', 'toast.saveFailed').replace('{error}', normalizeError(error)), 'error')
       }
     },
 

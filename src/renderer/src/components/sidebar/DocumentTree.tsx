@@ -25,6 +25,7 @@ import {
   getStatusLabel
 } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ContextMenu, type ContextMenuItem } from '../ui/ContextMenu'
 import { ConfirmDialog } from '../ui/Modal'
 
@@ -41,6 +42,7 @@ interface MenuState {
 }
 
 export function DocumentTree() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectedDocumentId = useAppStore((state) => state.selectedDocumentId)
   const collapsedChapters = useAppStore((state) => state.collapsedChapters)
@@ -142,13 +144,13 @@ export function DocumentTree() {
     const items: ContextMenuItem[] = [
       {
         id: 'open',
-        label: 'Abrir',
+        label: t('sidebar.tree.menu.open'),
         icon: <FileText size={14} />,
         action: () => selectDocument(node.id)
       },
       {
         id: 'rename',
-        label: 'Renombrar',
+        label: t('sidebar.tree.menu.rename'),
         icon: <Pencil size={14} />,
         shortcut: 'F2',
         action: () => beginEdit(node)
@@ -157,7 +159,7 @@ export function DocumentTree() {
     if (node.type === 'chapter') {
       items.push({
         id: 'add-scene',
-        label: 'Nueva escena',
+        label: t('sidebar.tree.menu.newScene'),
         icon: <FilePlus2 size={14} />,
         action: () => addScene(node.id)
       })
@@ -165,14 +167,14 @@ export function DocumentTree() {
     items.push(
       {
         id: 'duplicate',
-        label: 'Duplicar',
+        label: t('sidebar.tree.menu.duplicate'),
         icon: <Copy size={14} />,
         action: () => duplicateNode(node.id)
       },
       { id: 'sep', divider: true },
       {
         id: 'delete',
-        label: node.type === 'chapter' ? 'Eliminar capítulo' : 'Eliminar documento',
+        label: node.type === 'chapter' ? t('sidebar.tree.menu.deleteChapter') : t('sidebar.tree.menu.deleteDocument'),
         icon: <Trash2 size={14} />,
         danger: true,
         action: () => setDeleting(node)
@@ -292,7 +294,7 @@ export function DocumentTree() {
               event.stopPropagation()
               toggleChapter(chapter.id)
             }}
-            aria-label={isCollapsed ? 'Expandir capítulo' : 'Contraer capítulo'}
+            aria-label={isCollapsed ? t('sidebar.tree.expand') : t('sidebar.tree.collapse')}
           >
             <ChevronRight size={12} />
           </button>
@@ -319,7 +321,7 @@ export function DocumentTree() {
           {!normalizedQuery && <span className="tree-meta">{formatNumber(chapterWordCount)}</span>}
           <button
             className="tree-add"
-            title="Añadir escena"
+            title={t('sidebar.tree.addScene')}
             onClick={(event) => {
               event.stopPropagation()
               addScene(chapter.id)
@@ -327,7 +329,7 @@ export function DocumentTree() {
           >
             <Plus size={12} />
           </button>
-          <span className="tree-drag" title="Arrastrar">
+          <span className="tree-drag" title={t('sidebar.tree.drag')}>
             <GripVertical size={12} />
           </span>
         </div>
@@ -386,9 +388,9 @@ export function DocumentTree() {
             ))}
         {!isCollapsed && !scenes.length && (
           <div className="tree-empty">
-            Capítulo vacío.{' '}
+            {t('sidebar.tree.emptyChapter')}{' '}
             <button className="text-link" onClick={() => addScene(chapter.id)}>
-              Añadir escena
+              {t('sidebar.tree.addScene')}
             </button>
           </div>
         )}
@@ -404,8 +406,8 @@ export function DocumentTree() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar en la estructura..."
-            aria-label="Buscar documentos"
+            placeholder={t('sidebar.tree.search')}
+            aria-label={t('sidebar.tree.searchAria')}
           />
         </div>
       </div>
@@ -415,14 +417,14 @@ export function DocumentTree() {
           onClick={openDashboard}
         >
           <LayoutDashboard size={14} />
-          <span>Vista general</span>
+          <span>{t('sidebar.tree.overview')}</span>
           <span className="dashboard-link-meta">{progress}%</span>
         </button>
         <div className="tree-section">
           <div className="tree-section-head">
-            <span className="tree-section-title">Manuscrito</span>
+            <span className="tree-section-title">{t('sidebar.tree.manuscript')}</span>
             <span className="tree-section-count">{chapterCount}</span>
-            <button className="tree-section-action" title="Nuevo capítulo" onClick={() => addChapter()}>
+            <button className="tree-section-action" title={t('sidebar.tree.newChapter')} onClick={() => addChapter()}>
               <Plus size={13} />
             </button>
           </div>
@@ -440,7 +442,7 @@ export function DocumentTree() {
             {filteredChapters.map((chapter) => renderChapter(chapter, 0))}
             {!filteredChapters.length && (
               <div className="tree-empty">
-                {normalizedQuery ? 'Sin capítulos que coincidan.' : 'Empieza creando un capítulo.'}
+                {normalizedQuery ? t('sidebar.tree.noChaptersMatch') : t('sidebar.tree.startChapter')}
               </div>
             )}
             {draggedId && project.nodes[draggedId]?.type === 'chapter' && (
@@ -451,9 +453,9 @@ export function DocumentTree() {
 
         <div className="tree-section">
           <div className="tree-section-head">
-            <span className="tree-section-title">Investigación</span>
+            <span className="tree-section-title">{t('sidebar.tree.research')}</span>
             <span className="tree-section-count">{notesCount}</span>
-            <button className="tree-section-action" title="Nueva nota" onClick={() => addNote()}>
+            <button className="tree-section-action" title={t('sidebar.tree.newNote')} onClick={() => addNote()}>
               <Plus size={13} />
             </button>
           </div>
@@ -508,16 +510,16 @@ export function DocumentTree() {
                 ) : (
                   <span className="tree-title">{note.title}</span>
                 )}
-                {note.pinned && <span className="pinned-mark">fijada</span>}
+                {note.pinned && <span className="pinned-mark">{t('sidebar.tree.pinned')}</span>}
                 {!normalizedQuery && <span className="tree-meta">{formatNumber(note.wordCount || 0)}</span>}
-                <span className="tree-drag" title="Arrastrar">
+                <span className="tree-drag" title={t('sidebar.tree.drag')}>
                   <GripVertical size={12} />
                 </span>
               </div>
             ))}
             {!filteredNotes.length && (
               <div className="tree-empty">
-                {normalizedQuery ? 'Sin notas que coincidan.' : 'Notas, referencias y documentación.'}
+                {normalizedQuery ? t('sidebar.tree.noNotesMatch') : t('sidebar.tree.notesHint')}
               </div>
             )}
             {draggedId && project.nodes[draggedId]?.type === 'note' && (
@@ -538,8 +540,8 @@ export function DocumentTree() {
           <div className="goal-fill" style={{ width: `${progress}%` }} />
         </div>
         <div className="sidebar-footer-meta">
-          <span>{chapterCount} capítulos</span>
-          <span>{notesCount} notas</span>
+          <span>{chapterCount} {t('sidebar.tree.chapters')}</span>
+          <span>{notesCount} {t('sidebar.tree.notes')}</span>
         </div>
       </div>
 
@@ -551,21 +553,21 @@ export function DocumentTree() {
         onConfirm={() => {
           if (deleting) deleteNode(deleting.id)
         }}
-        title="Mover a la papelera"
+        title={t('sidebar.tree.trash.title')}
         message={
           deleting?.type === 'chapter'
-            ? `Se moverá «${deleting?.title}» y todas sus escenas a la papelera. ${
+            ? `${t('sidebar.tree.trash.chapterPrefix')}${deleting?.title}${t('sidebar.tree.trash.chapterMiddle')}${
                 trashRetentionDays > 0
-                  ? `Podrás restaurarlo durante ${trashRetentionDays} ${trashRetentionDays === 1 ? 'día' : 'días'}.`
-                  : 'Podrás restaurarlo hasta que vacíes la papelera.'
+                  ? `${t('sidebar.tree.trash.retentionDays')} ${trashRetentionDays} ${trashRetentionDays === 1 ? t('sidebar.tree.trash.day') : t('sidebar.tree.trash.days')}.`
+                  : t('sidebar.tree.trash.untilEmpty')
               }`
-            : `Se moverá «${deleting?.title}» a la papelera. ${
+            : `${t('sidebar.tree.trash.documentPrefix')}${deleting?.title}${t('sidebar.tree.trash.documentMiddle')}${
                 trashRetentionDays > 0
-                  ? `Podrás restaurarlo durante ${trashRetentionDays} ${trashRetentionDays === 1 ? 'día' : 'días'}.`
-                  : 'Podrás restaurarlo hasta que vacíes la papelera.'
+                  ? `${t('sidebar.tree.trash.retentionDays')} ${trashRetentionDays} ${trashRetentionDays === 1 ? t('sidebar.tree.trash.day') : t('sidebar.tree.trash.days')}.`
+                  : t('sidebar.tree.trash.untilEmpty')
               }`
         }
-        confirmLabel="Mover a la papelera"
+        confirmLabel={t('sidebar.tree.trash.confirm')}
         danger
       />
     </>

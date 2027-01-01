@@ -15,6 +15,7 @@ import {
 import type { BackupInfo } from '@shared/types'
 import { formatDateTime } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ConfirmDialog, Modal } from '../ui/Modal'
 
 function formatSize(bytes: number): string {
@@ -23,10 +24,10 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-const KIND_LABEL: Record<BackupInfo['kind'], string> = {
-  manual: 'Manual',
-  auto: 'Automática',
-  safety: 'Seguridad'
+const KIND_LABEL_KEY: Record<BackupInfo['kind'], string> = {
+  manual: 'history.backupKind.manual',
+  auto: 'history.backupKind.auto',
+  safety: 'history.backupKind.safety'
 }
 
 const KIND_ICON: Record<BackupInfo['kind'], typeof ShieldCheck> = {
@@ -36,6 +37,7 @@ const KIND_ICON: Record<BackupInfo['kind'], typeof ShieldCheck> = {
 }
 
 export function BackupManager() {
+  const t = useT()
   const open = useAppStore((state) => state.backupManagerOpen)
   const setOpen = useAppStore((state) => state.setBackupManagerOpen)
   const project = useAppStore((state) => state.project)
@@ -71,11 +73,11 @@ export function BackupManager() {
 
   if (!project) {
     return (
-      <Modal open={open} onClose={() => setOpen(false)} title="Copias de seguridad" size="md">
+      <Modal open={open} onClose={() => setOpen(false)} title={t('history.backups')} size="md">
         <div className="history-empty">
           <Database size={26} />
-          <h3>Sin proyecto abierto</h3>
-          <p>Abre una novela para gestionar sus copias de seguridad.</p>
+          <h3>{t('history.noProject')}</h3>
+          <p>{t('history.noProjectHint')}</p>
         </div>
       </Modal>
     )
@@ -87,7 +89,7 @@ export function BackupManager() {
       await saveNow()
       const backup = await window.novelcraft.createBackup(project.id)
       await load()
-      pushToast(`Copia creada (${formatSize(backup.size)}).`, 'success')
+      pushToast(t('history.backupCreated').replace('{size}', formatSize(backup.size)), 'success')
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error')
     } finally {
@@ -103,7 +105,7 @@ export function BackupManager() {
       setProjectFromBackup(restored)
       await refreshLibrary()
       await load()
-      pushToast('Proyecto restaurado desde la copia de seguridad.', 'success')
+      pushToast(t('history.backupRestored'), 'success')
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error')
     } finally {
@@ -116,7 +118,7 @@ export function BackupManager() {
     try {
       await window.novelcraft.deleteBackup(project.id, backup.id)
       setBackups((current) => current.filter((item) => item.id !== backup.id))
-      pushToast('Copia eliminada.', 'info')
+      pushToast(t('history.backupDeleted'), 'info')
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error')
     } finally {
@@ -127,7 +129,7 @@ export function BackupManager() {
   const exportArchive = async (): Promise<void> => {
     try {
       const result = await window.novelcraft.exportProject(project.id)
-      if (!result.canceled) pushToast(`Archivo exportado: ${result.filePath}`, 'success')
+      if (!result.canceled) pushToast(t('history.archiveExported').replace('{path}', result.filePath || ''), 'success')
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error')
     }
@@ -150,15 +152,15 @@ export function BackupManager() {
         onClose={() => setOpen(false)}
         size="lg"
         className="backup-modal"
-        eyebrow="Seguridad"
-        title="Copias de seguridad"
-        subtitle={`${project.title} · ${backups.length} copias · ${formatSize(totalSize)}`}
+        eyebrow={t('history.security')}
+        title={t('history.backups')}
+        subtitle={`${project.title} · ${backups.length} ${t('history.backups')} · ${formatSize(totalSize)}`}
         footer={
           <>
-            <button className="btn" onClick={() => void reveal()}><FolderOpen size={13} />Mostrar carpeta</button>
-            <button className="btn" onClick={() => void exportArchive()}><Download size={13} />Exportar ZIP</button>
+            <button className="btn" onClick={() => void reveal()}><FolderOpen size={13} />{t('history.showFolder')}</button>
+            <button className="btn" onClick={() => void exportArchive()}><Download size={13} />{t('history.exportZip')}</button>
             <span className="grow" />
-            <button className="btn" onClick={() => setOpen(false)}>Cerrar</button>
+            <button className="btn" onClick={() => setOpen(false)}>{t('history.close')}</button>
             <button className="btn btn-primary" onClick={() => void create()} disabled={creating}>
               {creating ? <Loader2 size={13} style={{ animation: 'spin 800ms linear infinite' }} /> : <Plus size={13} />}
               Crear copia
@@ -169,28 +171,28 @@ export function BackupManager() {
         <div className="backup-intro">
           <div className="backup-intro-icon"><HardDriveDownload size={21} /></div>
           <div>
-            <strong>Tu novela completa en un archivo</strong>
-            <p>Las copias incluyen el manuscrito, el codex, las tramas y el historial de versiones. Restaurar crea antes una copia de seguridad del estado actual.</p>
+            <strong>{t('history.backupIntroTitle')}</strong>
+            <p>{t('history.backupIntroText')}</p>
           </div>
         </div>
 
         <div className="backup-list-head">
-          <span>Copias disponibles</span>
-          <span className="faint">Las copias automáticas se crean mientras trabajas</span>
+          <span>{t('history.availableBackups')}</span>
+          <span className="faint">{t('history.autoBackupsHint')}</span>
         </div>
 
         {loading && !backups.length && (
-          <div className="history-loading"><Loader2 size={18} style={{ animation: 'spin 800ms linear infinite' }} /><span>Buscando copias...</span></div>
+          <div className="history-loading"><Loader2 size={18} style={{ animation: 'spin 800ms linear infinite' }} /><span>{t('history.searchingBackups')}</span></div>
         )}
 
         {!loading && !backups.length && (
           <div className="backup-empty">
             <Archive size={25} />
-            <h3>Todavía no hay copias</h3>
-            <p>Crea una copia manual ahora o deja que NovelCraft las genere automáticamente.</p>
+            <h3>{t('history.noBackups')}</h3>
+            <p>{t('history.noBackupsHint')}</p>
             <button className="btn btn-primary" onClick={() => void create()} disabled={creating}>
               {creating ? <Loader2 size={13} /> : <Plus size={13} />}
-              Crear primera copia
+              {t('history.createFirstBackup')}
             </button>
           </div>
         )}
@@ -209,15 +211,15 @@ export function BackupManager() {
                       <span>{formatDateTime(backup.createdAt)}</span>
                       <span className="dot-sep" />
                       <span>{formatSize(backup.size)}</span>
-                      <span className={`chip ${backup.kind === 'safety' ? 'green' : ''}`}>{KIND_LABEL[backup.kind]}</span>
+                      <span className={`chip ${backup.kind === 'safety' ? 'green' : ''}`}>{t(KIND_LABEL_KEY[backup.kind])}</span>
                     </span>
                   </span>
                   <div className="backup-actions">
                     <button className="btn sm" onClick={() => setRestoring(backup)} disabled={busy}>
                       {busy ? <Loader2 size={12} style={{ animation: 'spin 800ms linear infinite' }} /> : <RotateCcw size={12} />}
-                      Restaurar
+                      {t('history.restore')}
                     </button>
-                    <button className="icon-btn sm danger" title="Eliminar copia" onClick={() => setDeleting(backup)} disabled={busy}>
+                    <button className="icon-btn sm danger" title={t('history.deleteBackup')} onClick={() => setDeleting(backup)} disabled={busy}>
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -234,9 +236,9 @@ export function BackupManager() {
         onConfirm={() => {
           if (restoring) void restore(restoring)
         }}
-        title="Restaurar copia de seguridad"
-        message={`El proyecto volverá al estado guardado el ${restoring ? formatDateTime(restoring.createdAt) : ''}. Antes se creará una copia de seguridad del estado actual.`}
-        confirmLabel="Restaurar proyecto"
+        title={t('history.restoreBackupTitle')}
+        message={t('history.restoreBackupMessage').replace('{date}', restoring ? formatDateTime(restoring.createdAt) : '')}
+        confirmLabel={t('history.restoreProject')}
       />
       <ConfirmDialog
         open={Boolean(deleting)}
@@ -244,9 +246,9 @@ export function BackupManager() {
         onConfirm={() => {
           if (deleting) void remove(deleting)
         }}
-        title="Eliminar copia"
-        message={`Se eliminará «${deleting?.fileName || ''}» de forma permanente.`}
-        confirmLabel="Eliminar"
+        title={t('history.deleteBackup')}
+        message={t('history.deleteBackupMessage').replace('{file}', deleting?.fileName || '')}
+        confirmLabel={t('history.delete')}
         danger
       />
     </>

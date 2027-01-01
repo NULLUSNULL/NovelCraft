@@ -24,6 +24,7 @@ import {
   stripHtml
 } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { AiActionDialog, RichEditor } from './RichEditor'
 
 interface AiInvocation {
@@ -33,6 +34,7 @@ interface AiInvocation {
 }
 
 export function EditorView({ node }: { node: DocumentNode }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const updateNode = useAppStore((state) => state.updateNode)
   const updateNodeContent = useAppStore((state) => state.updateNodeContent)
@@ -77,7 +79,7 @@ export function EditorView({ node }: { node: DocumentNode }) {
         <div className="doc-header-top">
           <div className="doc-breadcrumb">
             {isNote ? <NotebookPen size={12} /> : <FileText size={12} />}
-            <span>{isNote ? 'Investigación' : 'Manuscrito'}</span>
+            <span>{isNote ? t('editor.dashboard.research') : t('editor.dashboard.manuscript')}</span>
             {chapter && (
               <>
                 <ChevronRight size={11} />
@@ -89,22 +91,22 @@ export function EditorView({ node }: { node: DocumentNode }) {
             {isNote && (
               <>
                 <ChevronRight size={11} />
-                <span>Nota</span>
+                <span>{t('editor.dashboard.note')}</span>
               </>
             )}
           </div>
           <div className="doc-header-actions">
-            <button className="icon-btn sm" onClick={() => setFocusMode(!focusMode)} title="Modo concentración">
+            <button className="icon-btn sm" onClick={() => setFocusMode(!focusMode)} title={t('editor.view.focus')}>
               <Focus size={14} />
             </button>
-            <button className="icon-btn sm" onClick={() => setSnapshotsOpen(true)} title="Historial de versiones">
+            <button className="icon-btn sm" onClick={() => setSnapshotsOpen(true)} title={t('editor.view.history')}>
               <History size={14} />
             </button>
             <button
               className="icon-btn sm"
               onClick={() => setInspectorOpen(!inspectorOpen)}
-              title={inspectorOpen ? 'Ocultar panel derecho' : 'Mostrar panel derecho'}
-              aria-label={inspectorOpen ? 'Ocultar panel derecho' : 'Mostrar panel derecho'}
+              title={inspectorOpen ? t('editor.view.hideInspector') : t('editor.view.showInspector')}
+              aria-label={inspectorOpen ? t('editor.view.hideInspector') : t('editor.view.showInspector')}
             >
               {inspectorOpen ? <PanelRightClose size={14} /> : <PanelRight size={14} />}
             </button>
@@ -115,8 +117,8 @@ export function EditorView({ node }: { node: DocumentNode }) {
             className="doc-title-input"
             value={node.title}
             onChange={(event) => updateNode(node.id, { title: event.target.value })}
-            placeholder={isNote ? 'Título de la nota' : 'Título de la escena'}
-            aria-label="Título del documento"
+            placeholder={isNote ? t('editor.view.noteTitlePlaceholder') : t('editor.view.sceneTitlePlaceholder')}
+            aria-label={t('editor.view.docTitleAria')}
           />
           {isNote && node.pinned && <Pin size={14} className="accent" />}
         </div>
@@ -127,7 +129,7 @@ export function EditorView({ node }: { node: DocumentNode }) {
               <select
                 value={node.status}
                 onChange={(event) => updateNode(node.id, { status: event.target.value as DocumentNode['status'] })}
-                aria-label="Estado de la escena"
+                aria-label={t('editor.view.statusAria')}
               >
                 {(['idea', 'outline', 'draft', 'revised', 'final'] as const).map((status) => (
                   <option key={status} value={status}>{getStatusLabel(status)}</option>
@@ -158,7 +160,7 @@ export function EditorView({ node }: { node: DocumentNode }) {
         {isNote && (
           <div className="doc-meta-row">
             <span className="chip" style={{ borderColor: node.noteColor, color: node.noteColor }}>
-              {node.tags[0] || 'Nota de investigación'}
+              {node.tags[0] || t('editor.dashboard.noteSub')}
             </span>
             <span className="doc-meta-summary">{node.summary}</span>
           </div>
@@ -167,7 +169,7 @@ export function EditorView({ node }: { node: DocumentNode }) {
           <div className="doc-progress-track">
             <div style={{ width: `${goalProgress ?? Math.min(100, (wordCount / 1500) * 100)}%` }} />
           </div>
-          <span>{goalProgress !== null ? `${goalProgress}% de ${formatNumber(node.wordGoal)} palabras` : 'Sin objetivo de escena'}</span>
+          <span>{goalProgress !== null ? `${goalProgress}% ${t('editor.view.ofGoal')} ${formatNumber(node.wordGoal)} ${t('common.words')}` : t('editor.view.noSceneGoal')}</span>
         </div>
       </header>
 
@@ -184,9 +186,9 @@ export function EditorView({ node }: { node: DocumentNode }) {
 
       <footer className="editor-statusbar">
         <div className="statusbar-left">
-          <span>{formatNumber(wordCount)} palabras</span>
+          <span>{formatNumber(wordCount)} {t('common.words')}</span>
           <span className="statusbar-sep" />
-          <span>{readingTime} min de lectura</span>
+          <span>{readingTime} {t('editor.view.readingTime')}</span>
           {node.storyDate && (
             <>
               <span className="statusbar-sep" />
@@ -202,10 +204,10 @@ export function EditorView({ node }: { node: DocumentNode }) {
         </div>
         <div className="statusbar-right">
           <button className="save-status" onClick={() => setSnapshotsOpen(true)}>
-            {saveStatus === 'saving' && <><span className="spinner" style={{ width: 10, height: 10 }} /> Guardando...</>}
-            {saveStatus === 'saved' && <><span className="save-dot" /> Guardado{savedAt ? ` · ${new Date(savedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</>}
-            {saveStatus === 'dirty' && <><span className="save-dot pending" /> Cambios sin guardar</>}
-            {saveStatus === 'error' && <><span className="save-dot error" /> Error al guardar</>}
+            {saveStatus === 'saving' && <><span className="spinner" style={{ width: 10, height: 10 }} /> {t('editor.view.saving')}</>}
+            {saveStatus === 'saved' && <><span className="save-dot" /> {t('editor.view.saved')}{savedAt ? ` · ${new Date(savedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</>}
+            {saveStatus === 'dirty' && <><span className="save-dot pending" /> {t('editor.view.unsaved')}</>}
+            {saveStatus === 'error' && <><span className="save-dot error" /> {t('editor.view.saveError')}</>}
           </button>
         </div>
       </footer>

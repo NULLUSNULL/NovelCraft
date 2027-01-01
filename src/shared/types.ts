@@ -171,6 +171,36 @@ export interface PlotEdge {
   type: 'causa' | 'conflicto' | 'convergencia' | 'contrapunto'
 }
 
+export type BookSectionKind =
+  | 'dedication'
+  | 'epigraph'
+  | 'acknowledgments'
+  | 'authorNote'
+  | 'aboutAuthor'
+
+export type BookSectionPlacement =
+  | { at: 'front' }
+  | { at: 'back' }
+  | { at: 'afterChapter'; chapterId: ID }
+
+export interface BookSection {
+  id: ID
+  kind: BookSectionKind
+  title: string
+  body: string
+  enabled: boolean
+  placement?: BookSectionPlacement
+}
+
+export type CoverFit = 'cover' | 'contain' | 'fill'
+
+export interface CoverFrame {
+  fit: CoverFit
+  zoom: number
+  offsetX: number
+  offsetY: number
+}
+
 export interface Project {
   schemaVersion: 1
   id: ID
@@ -182,6 +212,8 @@ export interface Project {
   description: string
   coverColor: string
   coverImage?: string
+  coverFrame?: CoverFrame
+  bookSections?: BookSection[]
   wordGoal: number
   targetDate: string
   createdAt: string
@@ -363,12 +395,21 @@ export interface EpubChapter {
   html: string
 }
 
+export interface EpubFrontMatter {
+  title: string
+  body: string
+  placement?: 'front' | 'back'
+  kind?: string
+}
+
 export interface EpubExportData {
   author: string
   genre: string
   language: string
   synopsis: string
   includeTitlePage: boolean
+  sectionLabels?: boolean
+  frontMatter?: EpubFrontMatter[]
   chapters: EpubChapter[]
 }
 

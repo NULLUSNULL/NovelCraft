@@ -2,8 +2,10 @@ import { ArrowRight, BookOpen, FilePlus2, MapPin, UsersRound } from 'lucide-reac
 import type { DocumentNode } from '@shared/types'
 import { formatNumber, getChapterScenes, getStatusLabel, stripHtml } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 
 export function ChapterOverview({ chapter }: { chapter: DocumentNode }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const updateNode = useAppStore((state) => state.updateNode)
   const addScene = useAppStore((state) => state.addScene)
@@ -24,27 +26,27 @@ export function ChapterOverview({ chapter }: { chapter: DocumentNode }) {
       <div className="chapter-inner">
         <div className="doc-breadcrumb">
           <BookOpen size={12} />
-          <span>Manuscrito</span>
+          <span>{t('editor.dashboard.manuscript')}</span>
           <span className="breadcrumb-sep">/</span>
-          <span>Capítulo</span>
+          <span>{t('editor.dashboard.chapter')}</span>
         </div>
         <input
           className="title-input chapter-title-input"
           value={chapter.title}
           onChange={(event) => updateNode(chapter.id, { title: event.target.value })}
-          aria-label="Título del capítulo"
+          aria-label={t('editor.chapter.titleAria')}
         />
         <textarea
           className="chapter-summary-input"
           value={chapter.summary}
           onChange={(event) => updateNode(chapter.id, { summary: event.target.value })}
-          placeholder="Resumen del capítulo, objetivo dramático, lo que cambia..."
+          placeholder={t('editor.chapter.summaryPlaceholder')}
           rows={2}
         />
         <div className="chapter-meta-row">
-          <span className="chip">{formatNumber(words)} palabras</span>
-          <span className="chip">{scenes.length} escenas</span>
-          <span className="chip green">{finalScenes} finalizadas</span>
+          <span className="chip">{formatNumber(words)} {t('common.words')}</span>
+          <span className="chip">{scenes.length} {t('common.scenes')}</span>
+          <span className="chip green">{finalScenes} {t('editor.chapter.finalized')}</span>
           {povs.length > 0 && (
             <span className="chapter-meta-detail">
               <UsersRound size={12} /> POV: {povs.join(', ')}
@@ -59,12 +61,12 @@ export function ChapterOverview({ chapter }: { chapter: DocumentNode }) {
 
         <div className="chapter-outline-head">
           <div>
-            <div className="card-eyebrow">Outline</div>
-            <h2>Escenas del capítulo</h2>
+            <div className="card-eyebrow">{t('editor.chapter.outline')}</div>
+            <h2>{t('editor.chapter.scenesTitle')}</h2>
           </div>
           <button className="btn btn-primary btn-sm" onClick={() => addScene(chapter.id)}>
             <FilePlus2 size={13} />
-            Nueva escena
+            {t('editor.chapter.newScene')}
           </button>
         </div>
 
@@ -85,10 +87,10 @@ export function ChapterOverview({ chapter }: { chapter: DocumentNode }) {
                     <span className={`chip status-chip-${scene.status}`}>{getStatusLabel(scene.status)}</span>
                   </span>
                   <span className="scene-card-summary">
-                    {scene.summary || stripHtml(scene.content).slice(0, 150) || 'Escena sin resumen todavía.'}
+                    {scene.summary || stripHtml(scene.content).slice(0, 150) || t('editor.chapter.emptySummary')}
                   </span>
                   <span className="scene-card-meta">
-                    <span>{formatNumber(scene.wordCount)} palabras</span>
+                    <span>{formatNumber(scene.wordCount)} {t('common.words')}</span>
                     {pov && <span>POV: {pov.name}</span>}
                     {location && <span>{location.name}</span>}
                     {scene.storyDate && <span>{scene.storyDate}{scene.storyTime ? ` · ${scene.storyTime}` : ''}</span>}
@@ -108,16 +110,16 @@ export function ChapterOverview({ chapter }: { chapter: DocumentNode }) {
             <button className="scene-card scene-card-empty" onClick={() => addScene(chapter.id)}>
               <FilePlus2 size={19} />
               <span>
-                <strong>Primera escena de «{chapter.title}»</strong>
-                <small>Empieza a escribir y deja que la historia encuentre su ritmo.</small>
+                <strong>{t('editor.chapter.firstScenePrefix')}{chapter.title}{t('editor.chapter.firstSceneSuffix')}</strong>
+                <small>{t('editor.chapter.firstSceneHint')}</small>
               </span>
             </button>
           )}
         </div>
 
         <div className="chapter-note">
-          <strong>Consejo de estructura</strong>
-          <p>Un capítulo suele funcionar cuando cada escena cambia algo: una decisión, una revelación o una relación.</p>
+          <strong>{t('editor.chapter.tipTitle')}</strong>
+          <p>{t('editor.chapter.tipText')}</p>
         </div>
       </div>
     </div>

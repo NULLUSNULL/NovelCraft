@@ -2,17 +2,19 @@ import { Link2, Network, Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { getManuscriptScenes } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 
-const TYPE_LABEL: Record<string, string> = {
-  principal: 'Principal',
-  secundaria: 'Secundaria',
-  romance: 'Romance',
-  misterio: 'Misterio',
-  conflicto: 'Conflicto',
-  tema: 'Tema'
+const TYPE_LABEL_KEYS: Record<string, string> = {
+  principal: 'plots.type.principal',
+  secundaria: 'plots.type.secundaria',
+  romance: 'plots.type.romance',
+  misterio: 'plots.type.misterio',
+  conflicto: 'plots.type.conflicto',
+  tema: 'plots.type.tema'
 }
 
 export function PlotsSidebar() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const selectedPlotId = useAppStore((state) => state.selectedPlotId)
   const selectPlot = useAppStore((state) => state.selectPlot)
@@ -38,14 +40,14 @@ export function PlotsSidebar() {
       <div className="sidebar-toolbar">
         <div className="search-box">
           <Search size={13} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar tramas..." />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('plots.sidebar.search')} />
         </div>
-        <button className="icon-btn sm" onClick={() => addPlot()} title="Nueva trama">
+        <button className="icon-btn sm" onClick={() => addPlot()} title={t('plots.sidebar.newPlot')}>
           <Plus size={15} />
         </button>
       </div>
       <div className="sidebar-scroll">
-        <div className="sidebar-section-label">Tramas · {filtered.length}</div>
+        <div className="sidebar-section-label">{t('plots.sidebar.section')} · {filtered.length}</div>
         <div className="plot-list">
           {filtered.map((plot) => (
             <button
@@ -57,11 +59,11 @@ export function PlotsSidebar() {
               <span className="grow">
                 <span className="plot-name">{plot.title}</span>
                 <span className="plot-meta">
-                  <span>{TYPE_LABEL[plot.type]}</span>
+                  <span>{t(TYPE_LABEL_KEYS[plot.type])}</span>
                   <span>·</span>
-                  <span>{plot.status}</span>
+                  <span>{t(`plots.status.${plot.status}`)}</span>
                   <span>·</span>
-                  <span>{plot.sceneIds.length} escenas</span>
+                  <span>{plot.sceneIds.length} {t('plots.sidebar.scenesCount')}</span>
                 </span>
               </span>
             </button>
@@ -71,12 +73,12 @@ export function PlotsSidebar() {
               <div className="sidebar-empty-icon">
                 <Network size={19} />
               </div>
-              <h3>{query ? 'Sin resultados' : 'Sin tramas'}</h3>
-              <p>Conecta las líneas argumentales de tu novela para ver cómo se cruzan.</p>
+              <h3>{query ? t('plots.sidebar.noResults') : t('plots.sidebar.empty')}</h3>
+              <p>{t('plots.sidebar.emptyHint')}</p>
               {!query && (
                 <button className="btn sm mt-12" onClick={() => addPlot()}>
                   <Plus size={12} />
-                  Crear trama
+                  {t('plots.sidebar.create')}
                 </button>
               )}
             </div>
@@ -85,21 +87,21 @@ export function PlotsSidebar() {
         <div className="sidebar-note-card">
           <div className="sidebar-note-head">
             <Link2 size={12} />
-            <span>Grafo narrativo</span>
+            <span>{t('plots.sidebar.graphTitle')}</span>
           </div>
-          <p>Arrastra desde los conectores de cada trama para crear relaciones de causa, conflicto o convergencia.</p>
+          <p>{t('plots.sidebar.graphHint')}</p>
         </div>
       </div>
       <div className="sidebar-footer">
         <div className="goal-line">
-          <span>{project.plots.length} tramas</span>
-          <span className="goal-value">{sceneCount} escenas</span>
+          <span>{project.plots.length} {t('plots.sidebar.plotsCount')}</span>
+          <span className="goal-value">{sceneCount} {t('plots.sidebar.scenesCount')}</span>
         </div>
         <div className="plot-legend">
           {['principal', 'secundaria', 'romance'].map((type) => (
             <span key={type}>
               <i style={{ background: project.plots.find((plot) => plot.type === type)?.color || 'var(--faint)' }} />
-              {TYPE_LABEL[type]}
+              {t(TYPE_LABEL_KEYS[type])}
             </span>
           ))}
         </div>

@@ -1,5 +1,10 @@
 import type {
+  BookSection,
+  BookSectionKind,
+  BookSectionPlacement,
   ChapterKind,
+  CoverFit,
+  CoverFrame,
   AiSettings,
   Character,
   CreateProjectInput,
@@ -111,6 +116,7 @@ export function createProject(input: CreateProjectInput): Project {
     description: input.description,
     coverColor: input.coverColor || COVER_COLORS[0],
     coverImage: input.coverImage || '',
+    bookSections: [],
     wordGoal: input.wordGoal || 80000,
     targetDate: input.targetDate || '',
     createdAt: timestamp,
@@ -157,19 +163,100 @@ export const CHAPTER_KIND_LABELS: Record<ChapterKind, string> = {
   special: 'Sección sin numerar'
 }
 
+export const BOOK_SECTION_LABELS: Record<BookSectionKind, string> = {
+  dedication: 'Dedicatoria',
+  epigraph: 'Epígrafe',
+  acknowledgments: 'Agradecimientos',
+  authorNote: 'Nota del autor',
+  aboutAuthor: 'Sobre el autor'
+}
+
+export const BOOK_SECTION_ORDER: BookSectionKind[] = [
+  'dedication',
+  'epigraph',
+  'acknowledgments',
+  'authorNote',
+  'aboutAuthor'
+]
+
+export const DEFAULT_COVER_FRAME: CoverFrame = { fit: 'cover', zoom: 1, offsetX: 0, offsetY: 0 }
+
+export function normalizeCoverFrame(frame?: Partial<CoverFrame> | null): CoverFrame {
+  const fit: CoverFit = frame?.fit === 'contain' || frame?.fit === 'fill' ? frame.fit : 'cover'
+  const clamp = (value: unknown, min: number, max: number, fallback: number): number => {
+    const n = typeof value === 'number' && Number.isFinite(value) ? value : fallback
+    return Math.min(max, Math.max(min, n))
+  }
+  return {
+    fit,
+    zoom: clamp(frame?.zoom, 1, 3, 1),
+    offsetX: clamp(frame?.offsetX, -100, 100, 0),
+    offsetY: clamp(frame?.offsetY, -100, 100, 0)
+  }
+}
+
+export function coverImageStyle(frame?: Partial<CoverFrame> | null): string {
+  const { fit, zoom, offsetX, offsetY } = normalizeCoverFrame(frame)
+  const objectFit = fit === 'fill' ? 'fill' : fit
+  const transform = `translate(${offsetX}%, ${offsetY}%) scale(${zoom})`
+  return `object-fit:${objectFit};transform:${transform};transform-origin:center center;`
+}
+
+export function getEnabledBookSections(project: Project): BookSection[] {
+  const sections = project.bookSections || []
+  return sections
+    .filter((section) => section.enabled && section.body.trim())
+    .sort((a, b) => BOOK_SECTION_ORDER.indexOf(a.kind) - BOOK_SECTION_ORDER.indexOf(b.kind))
+}
+
+export function getSectionPlacement(section: BookSection): BookSectionPlacement {
+  return section.placement || { at: 'front' }
+}
+
+export interface PlacedBookSections {
+  front: BookSection[]
+  afterChapter: Record<string, BookSection[]>
+  back: BookSection[]
+}
+
+export function placeBookSections(sections: BookSection[], chapterIds: string[]): PlacedBookSections {
+  const placed: PlacedBookSections = { front: [], afterChapter: {}, back: [] }
+  for (const section of sections) {
+    const placement = getSectionPlacement(section)
+    if (placement.at === 'back') {
+      placed.back.push(section)
+    } else if (placement.at === 'afterChapter') {
+      if (!chapterIds.includes(placement.chapterId)) {
+        placed.front.push(section)
+        continue
+      }
+      const list = placed.afterChapter[placement.chapterId] || (placed.afterChapter[placement.chapterId] = [])
+      list.push(section)
+    } else {
+      placed.front.push(section)
+    }
+  }
+  return placed
+}
+
 export function getChapterKind(node: DocumentNode): ChapterKind {
   return node.chapterKind || 'chapter'
 }
 
-export function getChapterHeadings(chapters: DocumentNode[]): Array<{ label: string; numbered: boolean }> {
+export function getChapterHeadings(chapters: DocumentNode[], lang: 'es' | 'en' = 'es'): Array<{ label: string; numbered: boolean }> {
   let counter = 0
   return chapters.map((chapter) => {
     const kind = getChapterKind(chapter)
     if (kind === 'chapter') {
       counter += 1
-      return { label: `Capítulo ${counter}`, numbered: true }
+      return { label: lang === 'en' ? `Chapter ${counter}` : `Capítulo ${counter}`, numbered: true }
     }
-    return { label: kind === 'special' ? '' : CHAPTER_KIND_LABELS[kind], numbered: false }
+    if (kind === 'special') return { label: '', numbered: false }
+    if (lang === 'en') {
+      const english: Record<string, string> = { prologue: 'Prologue', epilogue: 'Epilogue' }
+      return { label: english[kind] || CHAPTER_KIND_LABELS[kind], numbered: false }
+    }
+    return { label: CHAPTER_KIND_LABELS[kind], numbered: false }
   })
 }
 
