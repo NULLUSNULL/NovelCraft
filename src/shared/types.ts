@@ -171,6 +171,36 @@ export interface PlotEdge {
   type: 'causa' | 'conflicto' | 'convergencia' | 'contrapunto'
 }
 
+export type BookSectionKind =
+  | 'dedication'
+  | 'epigraph'
+  | 'acknowledgments'
+  | 'authorNote'
+  | 'aboutAuthor'
+
+export type BookSectionPlacement =
+  | { at: 'front' }
+  | { at: 'back' }
+
+export interface BookSection {
+  id: ID
+  kind: BookSectionKind
+  title: string
+  body: string
+  enabled: boolean
+  placement?: BookSectionPlacement
+  order?: number
+}
+
+export type CoverFit = 'cover' | 'contain' | 'fill'
+
+export interface CoverFrame {
+  fit: CoverFit
+  zoom: number
+  offsetX: number
+  offsetY: number
+}
+
 export interface Project {
   schemaVersion: 1
   id: ID
@@ -182,6 +212,8 @@ export interface Project {
   description: string
   coverColor: string
   coverImage?: string
+  coverFrame?: CoverFrame
+  bookSections?: BookSection[]
   wordGoal: number
   targetDate: string
   createdAt: string
@@ -363,13 +395,31 @@ export interface EpubChapter {
   html: string
 }
 
+export interface EpubFrontMatter {
+  title: string
+  body: string
+  placement?: 'front' | 'back'
+  kind?: string
+}
+
 export interface EpubExportData {
   author: string
   genre: string
   language: string
   synopsis: string
   includeTitlePage: boolean
+  sectionLabels?: boolean
+  frontMatter?: EpubFrontMatter[]
   chapters: EpubChapter[]
+}
+
+export interface PrintOptions {
+  pageSize: 'A4' | 'A5' | 'Letter'
+  margin: 'narrow' | 'normal' | 'wide'
+  lineHeight: number
+  fontSize: number
+  indent: boolean
+  pageNumbers: boolean
 }
 
 export interface ManuscriptExportPayload {
@@ -379,6 +429,7 @@ export interface ManuscriptExportPayload {
   coverImage?: string
   format: ManuscriptFormat
   epub?: EpubExportData
+  print?: PrintOptions
   outputPath?: string
 }
 
@@ -409,6 +460,7 @@ export interface NovelCraftApi {
   cancelAi: (requestId: string) => Promise<void>
   onAiStream: (callback: (event: AiStreamEvent) => void) => () => void
   exportManuscript: (payload: ManuscriptExportPayload) => Promise<ExportResult>
+  printManuscript: (payload: { html: string; print?: PrintOptions }) => Promise<{ printed: boolean }>
   minimizeWindow: () => Promise<void>
   setUiScale: (factor: number) => void
   maximizeWindow: () => Promise<boolean>

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { useT } from '../../i18n'
 
 interface ModalProps {
   open: boolean
@@ -27,6 +28,7 @@ export function Modal({
   className = '',
   closeOnBackdrop = true
 }: ModalProps) {
+  const t = useT()
   useEffect(() => {
     if (!open) return
     const handler = (event: KeyboardEvent): void => {
@@ -52,7 +54,7 @@ export function Modal({
               {title && <h2 className="modal-title">{title}</h2>}
               {subtitle && <p className="modal-subtitle">{subtitle}</p>}
             </div>
-            <button className="icon-btn" onClick={onClose} aria-label="Cerrar">
+            <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
               <X size={17} />
             </button>
           </header>
@@ -80,12 +82,13 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onClose
 }: ConfirmDialogProps) {
+  const t = useT()
   return (
     <Modal
       open={open}
@@ -95,7 +98,7 @@ export function ConfirmDialog({
       footer={
         <>
           <button className="btn" onClick={onClose}>
-            {cancelLabel}
+            {cancelLabel ?? t('common.cancel')}
           </button>
           <button
             className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`}
@@ -104,7 +107,7 @@ export function ConfirmDialog({
               onClose()
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('common.confirm')}
           </button>
         </>
       }

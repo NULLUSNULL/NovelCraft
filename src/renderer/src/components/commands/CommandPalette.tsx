@@ -37,6 +37,7 @@ import {
   getNoteChildren
 } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 
 interface CommandItem {
   id: string
@@ -50,6 +51,7 @@ interface CommandItem {
 }
 
 export function CommandPalette() {
+  const t = useT()
   const open = useAppStore((state) => state.commandPaletteOpen)
   const setOpen = useAppStore((state) => state.setCommandPaletteOpen)
   const project = useAppStore((state) => state.project)
@@ -77,9 +79,9 @@ export function CommandPalette() {
     const commandsList: CommandItem[] = [
       {
         id: 'write',
-        label: 'Ir al manuscrito',
-        sub: 'Planifica y escribe',
-        group: 'Navegación',
+        label: t('commands.goManuscript'),
+        sub: t('commands.goManuscriptSub'),
+        group: t('commands.group.navigation'),
         icon: <PenLine size={15} />,
         shortcut: 'Alt 1',
         keywords: 'escribir editor escenas',
@@ -87,9 +89,9 @@ export function CommandPalette() {
       },
       {
         id: 'dashboard',
-        label: 'Vista general del proyecto',
-        sub: 'Progreso y actividad reciente',
-        group: 'Navegación',
+        label: t('commands.dashboard'),
+        sub: t('commands.dashboardSub'),
+        group: t('commands.group.navigation'),
         icon: <LayoutDashboard size={15} />,
         keywords: 'inicio dashboard resumen',
         action: () => {
@@ -99,9 +101,9 @@ export function CommandPalette() {
       },
       {
         id: 'codex',
-        label: 'Abrir el codex',
-        sub: 'Personajes, lugares e ítems',
-        group: 'Navegación',
+        label: t('commands.openCodex'),
+        sub: t('commands.openCodexSub'),
+        group: t('commands.group.navigation'),
         icon: <UsersRound size={15} />,
         shortcut: 'Alt 2',
         keywords: 'enciclopedia fichas personajes mundo',
@@ -109,9 +111,9 @@ export function CommandPalette() {
       },
       {
         id: 'plots',
-        label: 'Abrir el grafo de tramas',
-        sub: 'Relaciones y cronología',
-        group: 'Navegación',
+        label: t('commands.openPlots'),
+        sub: t('commands.openPlotsSub'),
+        group: t('commands.group.navigation'),
         icon: <Network size={15} />,
         shortcut: 'Alt 3',
         keywords: 'argumento narrativa lineas',
@@ -119,9 +121,9 @@ export function CommandPalette() {
       },
       {
         id: 'publish',
-        label: 'Compilar y publicar',
-        sub: 'Exportar el manuscrito',
-        group: 'Navegación',
+        label: t('commands.publish'),
+        sub: t('commands.publishSub'),
+        group: t('commands.group.navigation'),
         icon: <BookUp size={15} />,
         shortcut: 'Alt 4',
         keywords: 'pdf epub exportar imprimir',
@@ -129,9 +131,9 @@ export function CommandPalette() {
       },
       {
         id: 'library',
-        label: 'Abrir la biblioteca',
-        sub: 'Cambiar o crear un proyecto',
-        group: 'Navegación',
+        label: t('commands.openLibrary'),
+        sub: t('commands.openLibrarySub'),
+        group: t('commands.group.navigation'),
         icon: <Library size={15} />,
         keywords: 'proyectos abrir biblioteca',
         action: () => {
@@ -147,8 +149,8 @@ export function CommandPalette() {
       commandsList.push(
         {
           id: 'save',
-          label: 'Guardar proyecto ahora',
-          group: 'Acciones',
+          label: t('commands.saveNow'),
+          group: t('commands.group.actions'),
           icon: <Save size={15} />,
           shortcut: 'Ctrl S',
           keywords: 'guardar disco',
@@ -159,8 +161,8 @@ export function CommandPalette() {
         },
         {
           id: 'new-chapter',
-          label: 'Nuevo capítulo',
-          group: 'Acciones',
+          label: t('commands.newChapter'),
+          group: t('commands.group.actions'),
           icon: <FilePlus2 size={15} />,
           keywords: 'crear añadir capitulo',
           action: () => {
@@ -170,9 +172,9 @@ export function CommandPalette() {
         },
         {
           id: 'new-scene',
-          label: 'Nueva escena',
+          label: t('commands.newScene'),
           sub: activeChapter?.title,
-          group: 'Acciones',
+          group: t('commands.group.actions'),
           icon: <FileText size={15} />,
           keywords: 'crear añadir escena',
           action: () => {
@@ -182,8 +184,8 @@ export function CommandPalette() {
         },
         {
           id: 'new-note',
-          label: 'Nueva nota de investigación',
-          group: 'Acciones',
+          label: t('commands.newNote'),
+          group: t('commands.group.actions'),
           icon: <NotebookPen size={15} />,
           keywords: 'crear nota research',
           action: () => {
@@ -193,8 +195,8 @@ export function CommandPalette() {
         },
         {
           id: 'new-plot',
-          label: 'Nueva trama',
-          group: 'Acciones',
+          label: t('commands.newPlot'),
+          group: t('commands.group.actions'),
           icon: <Plus size={15} />,
           keywords: 'crear argumento trama',
           action: () => {
@@ -204,8 +206,8 @@ export function CommandPalette() {
         },
         {
           id: 'new-character',
-          label: 'Nuevo personaje',
-          group: 'Acciones',
+          label: t('commands.newCharacter'),
+          group: t('commands.group.actions'),
           icon: <UserRound size={15} />,
           keywords: 'crear personaje codex',
           action: () => {
@@ -215,8 +217,8 @@ export function CommandPalette() {
         },
         {
           id: 'new-location',
-          label: 'Nueva ubicación',
-          group: 'Acciones',
+          label: t('commands.newLocation'),
+          group: t('commands.group.actions'),
           icon: <MapPin size={15} />,
           keywords: 'crear lugar codex ubicacion',
           action: () => {
@@ -226,8 +228,8 @@ export function CommandPalette() {
         },
         {
           id: 'new-item',
-          label: 'Nuevo ítem',
-          group: 'Acciones',
+          label: t('commands.newItem'),
+          group: t('commands.group.actions'),
           icon: <Package size={15} />,
           keywords: 'crear objeto codex item',
           action: () => {
@@ -237,9 +239,9 @@ export function CommandPalette() {
         },
         {
           id: 'history',
-          label: 'Historial de versiones',
+          label: t('commands.history'),
           sub: selected?.title,
-          group: 'Herramientas',
+          group: t('commands.group.tools'),
           icon: <History size={15} />,
           keywords: 'snapshots versiones restaurar',
           action: () => {
@@ -249,8 +251,8 @@ export function CommandPalette() {
         },
         {
           id: 'backups',
-          label: 'Copias de seguridad',
-          group: 'Herramientas',
+          label: t('commands.backups'),
+          group: t('commands.group.tools'),
           icon: <Clock3 size={15} />,
           keywords: 'backup zip restaurar',
           action: () => {
@@ -260,9 +262,9 @@ export function CommandPalette() {
         },
         {
           id: 'trash',
-          label: 'Abrir la papelera',
-          sub: `${project.trash.length} ${project.trash.length === 1 ? 'documento' : 'documentos'} eliminados`,
-          group: 'Herramientas',
+          label: t('commands.trash'),
+          sub: t('commands.trashSub').replace('{count}', String(project.trash.length)).replace('{label}', t(project.trash.length === 1 ? 'commands.trashDocument' : 'commands.trashDocuments')),
+          group: t('commands.group.tools'),
           icon: <Trash2 size={15} />,
           keywords: 'papelera eliminar restaurar retención',
           action: () => {
@@ -272,8 +274,8 @@ export function CommandPalette() {
         },
         {
           id: 'focus',
-          label: store.focusMode ? 'Salir del modo concentración' : 'Entrar en modo concentración',
-          group: 'Herramientas',
+          label: store.focusMode ? t('commands.exitFocus') : t('commands.enterFocus'),
+          group: t('commands.group.tools'),
           icon: <Focus size={15} />,
           shortcut: 'Ctrl ⇧ F',
           keywords: 'concentracion focus',
@@ -284,8 +286,8 @@ export function CommandPalette() {
         },
         {
           id: 'sidebar',
-          label: store.sidebarOpen ? 'Ocultar panel lateral' : 'Mostrar panel lateral',
-          group: 'Herramientas',
+          label: store.sidebarOpen ? t('commands.hideSidebar') : t('commands.showSidebar'),
+          group: t('commands.group.tools'),
           icon: <PanelLeft size={15} />,
           keywords: 'sidebar barra',
           action: () => {
@@ -295,8 +297,8 @@ export function CommandPalette() {
         },
         {
           id: 'inspector',
-          label: store.inspectorOpen ? 'Ocultar inspector' : 'Mostrar inspector',
-          group: 'Herramientas',
+          label: store.inspectorOpen ? t('commands.hideInspector') : t('commands.showInspector'),
+          group: t('commands.group.tools'),
           icon: <PanelRight size={15} />,
           keywords: 'inspector panel derecho',
           action: () => {
@@ -308,9 +310,9 @@ export function CommandPalette() {
       if (settings.ai.enabled) {
         commandsList.push({
           id: 'ai',
-          label: 'Abrir el asistente literario',
+          label: t('commands.openAi'),
           sub: settings.providers.find((provider) => provider.id === settings.ai.activeProviderId)?.name,
-          group: 'Herramientas',
+          group: t('commands.group.tools'),
           icon: <Sparkles size={15} />,
           shortcut: 'Ctrl ⇧ A',
           keywords: 'ia inteligencia chat modelo',
@@ -332,8 +334,8 @@ export function CommandPalette() {
         commandsList.push({
           id: `doc-${node.id}`,
           label: node.title,
-          sub: node.type === 'chapter' ? 'Capítulo' : node.type === 'note' ? 'Nota' : project.nodes[node.parentId]?.title || 'Escena',
-          group: 'Documentos',
+          sub: node.type === 'chapter' ? t('commands.docChapter') : node.type === 'note' ? t('commands.docNote') : project.nodes[node.parentId]?.title || t('commands.docScene'),
+          group: t('commands.group.documents'),
           icon: node.type === 'chapter' ? <BookOpen size={15} /> : node.type === 'note' ? <NotebookPen size={15} /> : <FileText size={15} />,
           keywords: `${node.summary} ${node.tags.join(' ')}`,
           action: () => {
@@ -347,8 +349,8 @@ export function CommandPalette() {
         commandsList.push({
           id: `character-${character.id}`,
           label: character.name,
-          sub: character.role || 'Personaje',
-          group: 'Codex',
+          sub: character.role || t('commands.kindCharacter'),
+          group: t('commands.group.codex'),
           icon: <UserRound size={15} />,
           keywords: character.tags.join(' '),
           action: () => {
@@ -361,8 +363,8 @@ export function CommandPalette() {
         commandsList.push({
           id: `location-${location.id}`,
           label: location.name,
-          sub: location.type || 'Ubicación',
-          group: 'Codex',
+          sub: location.type || t('commands.kindLocation'),
+          group: t('commands.group.codex'),
           icon: <MapPin size={15} />,
           keywords: location.tags.join(' '),
           action: () => {
@@ -375,8 +377,8 @@ export function CommandPalette() {
         commandsList.push({
           id: `item-${item.id}`,
           label: item.name,
-          sub: item.type || 'Ítem',
-          group: 'Codex',
+          sub: item.type || t('commands.kindItem'),
+          group: t('commands.group.codex'),
           icon: <Package size={15} />,
           keywords: item.tags.join(' '),
           action: () => {
@@ -389,8 +391,8 @@ export function CommandPalette() {
         commandsList.push({
           id: `event-${event.id}`,
           label: event.name,
-          sub: event.when ? `Suceso · ${event.when}` : 'Suceso',
-          group: 'Codex',
+          sub: event.when ? t('commands.eventWithWhen').replace('{when}', event.when) : t('commands.kindEvent'),
+          group: t('commands.group.codex'),
           icon: <CalendarClock size={15} />,
           keywords: event.tags.join(' '),
           action: () => {
@@ -403,8 +405,8 @@ export function CommandPalette() {
         commandsList.push({
           id: `plot-${plot.id}`,
           label: plot.title,
-          sub: `${plot.type} · ${plot.sceneIds.length} escenas`,
-          group: 'Tramas',
+          sub: t('commands.plotSub').replace('{type}', plot.type).replace('{count}', String(plot.sceneIds.length)),
+          group: t('commands.group.plots'),
           icon: <Network size={15} />,
           keywords: `${plot.summary} ${plot.tags.join(' ')}`,
           action: () => {
@@ -418,8 +420,8 @@ export function CommandPalette() {
 
     commandsList.push({
       id: 'settings',
-      label: 'Abrir ajustes',
-      group: 'Sistema',
+      label: t('commands.openSettings'),
+      group: t('commands.group.system'),
       icon: <Settings size={15} />,
       shortcut: 'Ctrl ,',
       keywords: 'preferencias configuracion',
@@ -430,8 +432,8 @@ export function CommandPalette() {
     })
     commandsList.push({
       id: 'projects',
-      label: 'Gestionar proyectos',
-      group: 'Sistema',
+      label: t('commands.manageProjects'),
+      group: t('commands.group.system'),
       icon: <LayoutGrid size={15} />,
       keywords: 'biblioteca proyectos abrir',
       action: () => {
@@ -441,7 +443,7 @@ export function CommandPalette() {
     })
 
     return commandsList
-  }, [project, selectedDocumentId, setOpen, settings])
+  }, [project, selectedDocumentId, setOpen, settings, t])
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase()
@@ -473,14 +475,14 @@ export function CommandPalette() {
 
   return createPortal(
     <div className="command-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>
-      <div className="command-palette" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+      <div className="command-palette" role="dialog" aria-modal="true" aria-label={t('commands.aria')}>
         <div className="command-input-row">
           <Search size={17} />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Busca documentos, personajes o comandos..."
+            placeholder={t('commands.placeholder')}
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown') {
                 event.preventDefault()
@@ -498,7 +500,7 @@ export function CommandPalette() {
             }}
           />
           {query ? (
-            <button className="icon-btn sm" onClick={() => setQuery('')} title="Limpiar búsqueda"><X size={14} /></button>
+            <button className="icon-btn sm" onClick={() => setQuery('')} title={t('commands.clearSearch')}><X size={14} /></button>
           ) : (
             <span className="kbd">Esc</span>
           )}
@@ -533,17 +535,17 @@ export function CommandPalette() {
           {!filtered.length && (
             <div className="command-empty">
               <Search size={22} />
-              <p>No hay resultados para «{query}».</p>
-              <span>Prueba con otro título, personaje o acción.</span>
+              <p>{t('commands.noResults').replace('{query}', query)}</p>
+              <span>{t('commands.noResultsHint')}</span>
             </div>
           )}
         </div>
         <div className="command-footer">
-          <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
-          <span><kbd>↵</kbd> abrir</span>
-          <span><kbd>Esc</kbd> cerrar</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> {t('commands.navigate')}</span>
+          <span><kbd>↵</kbd> {t('commands.open')}</span>
+          <span><kbd>Esc</kbd> {t('commands.close')}</span>
           <span className="grow" />
-          <span>{filtered.length} resultados</span>
+          <span>{filtered.length} {t('commands.results')}</span>
         </div>
       </div>
     </div>,

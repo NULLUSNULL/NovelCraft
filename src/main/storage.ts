@@ -135,6 +135,7 @@ export function validateProject(value: unknown): Project {
   if (!Array.isArray(project.locations)) project.locations = []
   if (!Array.isArray(project.items)) project.items = []
   if (!Array.isArray(project.events)) project.events = []
+  if (!Array.isArray(project.bookSections)) project.bookSections = []
   if (!Array.isArray(project.plots)) project.plots = []
   if (!Array.isArray(project.plotEdges)) project.plotEdges = []
   if (!Array.isArray(project.trash)) project.trash = []

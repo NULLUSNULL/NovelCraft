@@ -40,6 +40,7 @@ import {
   Undo2
 } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ContextMenu, type ContextMenuItem } from '../ui/ContextMenu'
 import { Modal } from '../ui/Modal'
 
@@ -69,6 +70,7 @@ function textToHtml(text: string): string {
 }
 
 export function RichEditor({ node, content, editable = true, onChange, onAiRequest, onEditorReady }: RichEditorProps) {
+  const t = useT()
   const spellcheck = useAppStore((state) => state.settings.editor.spellcheck)
   const fontSize = useAppStore((state) => state.settings.editor.fontSize)
   const aiEnabled = useAppStore((state) => state.settings.ai.enabled)
@@ -99,7 +101,7 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Typography,
       Placeholder.configure({
-        placeholder: node.type === 'note' ? 'Escribe tu nota...' : 'Empieza a escribir. La página en blanco es una promesa...',
+        placeholder: node.type === 'note' ? t('editor.rich.notePlaceholder') : t('editor.rich.placeholder'),
         emptyEditorClass: 'is-editor-empty'
       }),
       CharacterCount
@@ -225,9 +227,9 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
     const hasSelection = Boolean(selection && selection.from !== selection.to)
     const aiEnabled = useAppStore.getState().settings.ai.enabled && useAppStore.getState().settings.ai.selectionActions
     const items: ContextMenuItem[] = [
-      { id: 'copy', label: 'Copiar', icon: <Copy size={13} />, shortcut: 'Ctrl C', action: () => void copySelection() },
-      { id: 'cut', label: 'Cortar', icon: <Minus size={13} />, shortcut: 'Ctrl X', action: () => void cutSelection(), disabled: !hasSelection },
-      { id: 'paste', label: 'Pegar', icon: <Copy size={13} />, shortcut: 'Ctrl V', action: () => void paste() },
+      { id: 'copy', label: t('editor.rich.copy'), icon: <Copy size={13} />, shortcut: 'Ctrl C', action: () => void copySelection() },
+      { id: 'cut', label: t('editor.rich.cut'), icon: <Minus size={13} />, shortcut: 'Ctrl X', action: () => void cutSelection(), disabled: !hasSelection },
+      { id: 'paste', label: t('editor.rich.paste'), icon: <Copy size={13} />, shortcut: 'Ctrl V', action: () => void paste() },
       { id: 'sep', divider: true }
     ]
     if (editor && !editable) return items
@@ -235,28 +237,28 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
       const formatItems: ContextMenuItem[] = [
         {
           id: 'bold',
-          label: 'Negrita',
+          label: t('editor.rich.boldShort'),
           icon: <Bold size={13} />,
           shortcut: 'Ctrl B',
           action: () => editor.chain().focus().toggleBold().run()
         },
         {
           id: 'italic',
-          label: 'Cursiva',
+          label: t('editor.rich.italicShort'),
           icon: <Italic size={13} />,
           shortcut: 'Ctrl I',
           action: () => editor.chain().focus().toggleItalic().run()
         },
         {
           id: 'underline',
-          label: 'Subrayado',
+          label: t('editor.rich.underlineShort'),
           icon: <UnderlineIcon size={13} />,
           shortcut: 'Ctrl U',
           action: () => editor.chain().focus().toggleUnderline().run()
         },
         {
           id: 'highlight',
-          label: 'Resaltar',
+          label: t('editor.rich.highlight'),
           icon: <Highlighter size={13} />,
           action: () => editor.chain().focus().toggleHighlight({ color: '#d7a56855' }).run()
         }
@@ -270,7 +272,7 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
         Desarrollar: <BookOpen size={13} />,
         'Revisar e idear': <ListChecks size={13} />
       }
-      items.push({ id: 'ai-head', heading: true, label: 'Asistencia IA' })
+      items.push({ id: 'ai-head', heading: true, label: t('editor.rich.aiAssistance') })
       for (const group of groupOrder) {
         const children = Object.entries(AI_ACTION_PROMPTS)
           .filter(([, meta]) => meta.group === group)
@@ -289,7 +291,7 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
         { id: 'ai-sep', divider: true },
         {
           id: 'ai-custom',
-          label: 'Instrucción personalizada...',
+          label: t('editor.rich.customInstruction'),
           icon: <MessageSquare size={13} />,
           action: () => onAiRequest('custom')
         }
@@ -302,12 +304,12 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
 
   return (
     <div className="rich-editor" data-testid="rich-editor">
-      <div className="editor-toolbar" role="toolbar" aria-label="Formato de texto">
+      <div className="editor-toolbar" role="toolbar" aria-label={t('editor.rich.toolbarAria')}>
         <div className="toolbar-group">
-          <button className="toolbar-btn" onClick={() => editor.chain().focus().undo().run()} disabled={!toolbar?.canUndo} title="Deshacer (Ctrl+Z)">
+          <button className="toolbar-btn" onClick={() => editor.chain().focus().undo().run()} disabled={!toolbar?.canUndo} title={t('editor.rich.undo')}>
             <Undo2 size={14} />
           </button>
-          <button className="toolbar-btn" onClick={() => editor.chain().focus().redo().run()} disabled={!toolbar?.canRedo} title="Rehacer (Ctrl+Shift+Z)">
+          <button className="toolbar-btn" onClick={() => editor.chain().focus().redo().run()} disabled={!toolbar?.canRedo} title={t('editor.rich.redo')}>
             <Redo2 size={14} />
           </button>
         </div>
@@ -321,76 +323,76 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
               if (value === 'p') editor.chain().focus().setParagraph().run()
               else editor.chain().focus().toggleHeading({ level: Number(value.slice(1)) as 1 | 2 | 3 }).run()
             }}
-            title="Estilo de párrafo"
+            title={t('editor.rich.paragraphStyle')}
           >
-            <option value="p">Párrafo</option>
-            <option value="h1">Título 1</option>
-            <option value="h2">Título 2</option>
-            <option value="h3">Título 3</option>
+            <option value="p">{t('editor.rich.paragraph')}</option>
+            <option value="h1">{t('editor.rich.heading1')}</option>
+            <option value="h2">{t('editor.rich.heading2')}</option>
+            <option value="h3">{t('editor.rich.heading3')}</option>
           </select>
           <ChevronDown size={11} className="toolbar-select-arrow" />
         </div>
         <div className="toolbar-divider" />
         <div className="toolbar-group">
-          <button className={`toolbar-btn ${toolbar?.bold ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleBold().run()} title="Negrita (Ctrl+B)">
+          <button className={`toolbar-btn ${toolbar?.bold ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleBold().run()} title={t('editor.rich.bold')}>
             <Bold size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.italic ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleItalic().run()} title="Cursiva (Ctrl+I)">
+          <button className={`toolbar-btn ${toolbar?.italic ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleItalic().run()} title={t('editor.rich.italic')}>
             <Italic size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.underline ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleUnderline().run()} title="Subrayado (Ctrl+U)">
+          <button className={`toolbar-btn ${toolbar?.underline ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleUnderline().run()} title={t('editor.rich.underline')}>
             <UnderlineIcon size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.strike ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleStrike().run()} title="Tachado">
+          <button className={`toolbar-btn ${toolbar?.strike ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleStrike().run()} title={t('editor.rich.strike')}>
             <Strikethrough size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.code ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleCode().run()} title="Código en línea">
+          <button className={`toolbar-btn ${toolbar?.code ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleCode().run()} title={t('editor.rich.code')}>
             <Code2 size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.highlight ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleHighlight({ color: '#d7a56855' }).run()} title="Resaltar">
+          <button className={`toolbar-btn ${toolbar?.highlight ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleHighlight({ color: '#d7a56855' }).run()} title={t('editor.rich.highlight')}>
             <Highlighter size={14} />
           </button>
-          <label className="toolbar-color" title="Color del texto">
+          <label className="toolbar-color" title={t('editor.rich.textColor')}>
             <span>A</span>
             <input type="color" defaultValue="#d7a568" onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} />
           </label>
         </div>
         <div className="toolbar-divider" />
         <div className="toolbar-group">
-          <button className={`toolbar-btn ${toolbar?.bulletList ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleBulletList().run()} title="Lista con viñetas">
+          <button className={`toolbar-btn ${toolbar?.bulletList ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleBulletList().run()} title={t('editor.rich.bulletList')}>
             <List size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.orderedList ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleOrderedList().run()} title="Lista numerada">
+          <button className={`toolbar-btn ${toolbar?.orderedList ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleOrderedList().run()} title={t('editor.rich.orderedList')}>
             <ListOrdered size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.blockquote ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleBlockquote().run()} title="Cita">
+          <button className={`toolbar-btn ${toolbar?.blockquote ? 'active' : ''}`} onClick={() => editor.chain().focus().toggleBlockquote().run()} title={t('editor.rich.quote')}>
             <Quote size={14} />
           </button>
-          <button className="toolbar-btn" onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Separador">
+          <button className="toolbar-btn" onClick={() => editor.chain().focus().setHorizontalRule().run()} title={t('editor.rich.separator')}>
             <Minus size={14} />
           </button>
         </div>
         <div className="toolbar-divider" />
         <div className="toolbar-group">
-          <button className={`toolbar-btn ${toolbar?.alignLeft ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('left').run()} title="Alinear izquierda">
+          <button className={`toolbar-btn ${toolbar?.alignLeft ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('left').run()} title={t('editor.rich.alignLeft')}>
             <AlignLeft size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.alignCenter ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('center').run()} title="Centrar">
+          <button className={`toolbar-btn ${toolbar?.alignCenter ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('center').run()} title={t('editor.rich.alignCenter')}>
             <AlignCenter size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.alignRight ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('right').run()} title="Alinear derecha">
+          <button className={`toolbar-btn ${toolbar?.alignRight ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('right').run()} title={t('editor.rich.alignRight')}>
             <AlignRight size={14} />
           </button>
-          <button className={`toolbar-btn ${toolbar?.alignJustify ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('justify').run()} title="Justificar">
+          <button className={`toolbar-btn ${toolbar?.alignJustify ? 'active' : ''}`} onClick={() => editor.chain().focus().setTextAlign('justify').run()} title={t('editor.rich.alignJustify')}>
             <AlignJustify size={14} />
           </button>
         </div>
         <div className="toolbar-divider" />
         <div className="toolbar-group">
-          <button className={`toolbar-btn ${toolbar?.link ? 'active' : ''}`} onClick={openLinkDialog} title="Enlace">
+          <button className={`toolbar-btn ${toolbar?.link ? 'active' : ''}`} onClick={openLinkDialog} title={t('editor.rich.link')}>
             <Link2 size={14} />
           </button>
-          <button className="toolbar-btn" onClick={clearFormatting} title="Borrar formato">
+          <button className="toolbar-btn" onClick={clearFormatting} title={t('editor.rich.clearFormat')}>
             <RemoveFormatting size={14} />
           </button>
         </div>
@@ -421,17 +423,17 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
       <Modal
         open={linkOpen}
         onClose={() => setLinkOpen(false)}
-        title="Insertar enlace"
+        title={t('editor.rich.insertLink')}
         size="sm"
         footer={
           <>
-            <button className="btn" onClick={() => setLinkOpen(false)}>Cancelar</button>
-            <button className="btn btn-primary" onClick={applyLink}>Aplicar enlace</button>
+            <button className="btn" onClick={() => setLinkOpen(false)}>{t('common.cancel')}</button>
+            <button className="btn btn-primary" onClick={applyLink}>{t('editor.rich.applyLink')}</button>
           </>
         }
       >
         <div className="field">
-          <label className="field-label">Dirección web</label>
+          <label className="field-label">{t('editor.rich.webAddress')}</label>
           <input
             className="input"
             value={linkUrl}
@@ -442,7 +444,7 @@ export function RichEditor({ node, content, editable = true, onChange, onAiReque
               if (event.key === 'Enter') applyLink()
             }}
           />
-          <span className="field-hint">Deja el campo vacío para quitar el enlace del texto seleccionado.</span>
+          <span className="field-hint">{t('editor.rich.linkHint')}</span>
         </div>
       </Modal>
     </div>
@@ -464,6 +466,7 @@ export function AiActionDialog({
   editor: Editor | null
   onClose: () => void
 }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const settings = useAppStore((state) => state.settings)
   const pushToast = useAppStore((state) => state.pushToast)
@@ -483,7 +486,7 @@ export function AiActionDialog({
     if (!project) return
     if (!provider) {
       setSettingsOpen(true)
-      pushToast('Configura un proveedor de IA para empezar.', 'error')
+      pushToast(t('editor.ai.configureProvider'), 'error')
       return
     }
     setLoading(true)
@@ -492,7 +495,7 @@ export function AiActionDialog({
     try {
       const context = buildProjectContext(project, node.id, settings.ai)
       const baseInstruction = isCustom
-        ? customInstruction.trim() || 'Ayúdame a mejorar este fragmento.'
+        ? customInstruction.trim() || t('editor.ai.defaultInstruction')
         : actionMeta.instruction
       const instruction = extraInstruction.trim()
         ? `${baseInstruction}\n\nINDICACIONES ADICIONALES DEL AUTOR:\n${extraInstruction.trim()}`
@@ -527,42 +530,42 @@ export function AiActionDialog({
       editor.chain().focus().insertContentAt(range.to, html).run()
     }
     onClose()
-    pushToast('Texto insertado.', 'success')
+    pushToast(t('editor.ai.textInserted'), 'success')
   }
 
   return (
     <Modal
       open
       onClose={onClose}
-      title={actionMeta?.label || 'Instrucción personalizada'}
-      subtitle={provider ? `${provider.name} · ${provider.model}` : 'Configura un proveedor en Ajustes → IA'}
+      title={actionMeta?.label || t('editor.ai.customInstructionTitle')}
+      subtitle={provider ? `${provider.name} · ${provider.model}` : t('editor.ai.configureProviderHint')}
       size="lg"
       footer={
         <>
-          <button className="btn" onClick={onClose}>Cerrar</button>
+          <button className="btn" onClick={onClose}>{t('common.close')}</button>
           {result && (
             <>
               <button
                 className="btn"
                 onClick={() => {
                   void navigator.clipboard.writeText(result)
-                  pushToast('Resultado copiado.', 'success')
+                  pushToast(t('editor.ai.resultCopied'), 'success')
                 }}
               >
-                Copiar
+                {t('editor.rich.copy')}
               </button>
               <button className="btn" onClick={() => insertResult(false)}>
-                Insertar después
+                {t('editor.ai.insertAfter')}
               </button>
               <button className="btn btn-primary" onClick={() => insertResult(true)} disabled={range.from === range.to}>
-                Reemplazar selección
+                {t('editor.ai.replaceSelection')}
               </button>
             </>
           )}
           {!result && (
             <button className="btn btn-primary" onClick={() => void generate()} disabled={loading}>
               {loading ? <span className="spinner" /> : <Sparkles size={14} />}
-              {loading ? 'Generando...' : 'Generar'}
+              {loading ? t('editor.ai.generating') : t('editor.ai.generate')}
             </button>
           )}
         </>
@@ -571,7 +574,7 @@ export function AiActionDialog({
       <div className="ai-dialog-body">
         <div className="ai-dialog-options">
           <div className="field">
-            <label className="field-label">Acción</label>
+            <label className="field-label">{t('editor.ai.action')}</label>
             <select
               className="select"
               value={selectedAction}
@@ -594,41 +597,41 @@ export function AiActionDialog({
               ))}
               <option value="custom">Instrucción personalizada…</option>
             </select>
-            <span className="field-hint">{actionMeta?.instruction || 'Describe qué quieres que haga la IA con el fragmento.'}</span>
+            <span className="field-hint">{actionMeta?.instruction || t('editor.ai.actionHint')}</span>
           </div>
           {isCustom && (
             <div className="field mt-12">
-              <label className="field-label">Tu instrucción</label>
+              <label className="field-label">{t('editor.ai.yourInstruction')}</label>
               <textarea
                 className="textarea"
                 value={customInstruction}
                 onChange={(event) => setCustomInstruction(event.target.value)}
-                placeholder="Ej. Reescribe este diálogo con más tensión y menos palabras."
+                placeholder={t('editor.ai.customPlaceholder')}
                 rows={3}
               />
             </div>
           )}
           {actionMeta?.allowInstructions && (
             <div className="field mt-12">
-              <label className="field-label">Instrucciones adicionales <span className="faint">(opcional)</span></label>
+              <label className="field-label">{t('editor.ai.extraInstructions')} <span className="faint">{t('editor.ai.optional')}</span></label>
               <textarea
                 className="textarea"
                 value={extraInstruction}
                 onChange={(event) => setExtraInstruction(event.target.value)}
-                placeholder="Ej. Añade tensión, mantén el punto de vista de Marta o termina con una pregunta."
+                placeholder={t('editor.ai.extraPlaceholder')}
                 rows={3}
               />
             </div>
           )}
         </div>
         <div className="ai-dialog-fragment">
-          <div className="field-label">Fragmento {text ? `· ${text.split(/\s+/).length} palabras` : 'sin selección'}</div>
-          <div className="ai-fragment-preview">{text || 'El cursor está al final del documento. La IA continuará desde aquí.'}</div>
+          <div className="field-label">{t('editor.ai.fragment')} {text ? `· ${text.split(/\s+/).length} ${t('common.words')}` : t('editor.ai.noSelection')}</div>
+          <div className="ai-fragment-preview">{text || t('editor.ai.cursorAtEnd')}</div>
         </div>
         {error && <div className="inline-error">{error}</div>}
         {result && (
           <div className="ai-dialog-result">
-            <div className="field-label">Propuesta</div>
+            <div className="field-label">{t('editor.ai.proposal')}</div>
             <textarea className="textarea ai-result-textarea" value={result} onChange={(event) => setResult(event.target.value)} rows={12} />
             <div className="ai-result-note">
               <Sparkles size={11} />

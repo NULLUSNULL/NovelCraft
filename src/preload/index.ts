@@ -34,6 +34,7 @@ const api: NovelCraftApi = {
     return () => ipcRenderer.removeListener('ai:stream', listener)
   },
   exportManuscript: (payload) => ipcRenderer.invoke('export:manuscript', payload),
+  printManuscript: (payload) => ipcRenderer.invoke('print:manuscript', payload),
   minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
   setUiScale: (factor: number) => webFrame.setZoomFactor(Math.min(2, Math.max(0.5, factor))),
   maximizeWindow: () => ipcRenderer.invoke('window:maximize'),

@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeTheme, shell } from 'electron'
 import { join } from 'node:path'
-import type { AiProvider, AiRequest, AppSettings, Project } from '../shared/types'
+import type { AiProvider, AiRequest, AppSettings, PrintOptions, Project } from '../shared/types'
 import {
   createBackup,
   createExitBackup,
@@ -21,7 +21,7 @@ import {
   saveProject
 } from './projects'
 import { cancelAiRequest, aiComplete, discoverModels, streamAiChat, testAiProvider } from './ai'
-import { exportManuscript } from './exporter'
+import { exportManuscript, printManuscript } from './exporter'
 import { getBaseDir, ensureBaseDirs } from './storage'
 import { getSettings, saveSettings } from './settings'
 
@@ -111,6 +111,10 @@ function registerIpc(): void {
   ipcMain.handle('export:manuscript', (_event, payload: Parameters<typeof exportManuscript>[0]) =>
     exportManuscript(payload)
   )
+  ipcMain.handle('print:manuscript', async (_event, payload: { html: string; print?: PrintOptions }) => {
+    const ok = await printManuscript(payload.html, payload.print)
+    return { printed: ok }
+  })
   ipcMain.handle('window:minimize', () => mainWindow?.minimize())
   ipcMain.handle('window:maximize', () => {
     if (!mainWindow) return false

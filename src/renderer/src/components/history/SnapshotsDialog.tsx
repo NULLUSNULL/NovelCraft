@@ -11,9 +11,11 @@ import {
 import type { SnapshotInfo } from '@shared/types'
 import { formatDateTime, formatNumber, stripHtml } from '@shared/project'
 import { useAppStore } from '../../store/useAppStore'
+import { useT } from '../../i18n'
 import { ConfirmDialog, Modal } from '../ui/Modal'
 
 export function SnapshotsDialog() {
+  const t = useT()
   const open = useAppStore((state) => state.snapshotsOpen)
   const setOpen = useAppStore((state) => state.setSnapshotsOpen)
   const project = useAppStore((state) => state.project)
@@ -54,11 +56,11 @@ export function SnapshotsDialog() {
 
   if (!project || !node) {
     return (
-      <Modal open={open} onClose={() => setOpen(false)} title="Historial de versiones" size="md">
+      <Modal open={open} onClose={() => setOpen(false)} title={t('history.versionHistory')} size="md">
         <div className="history-empty">
           <History size={26} />
-          <h3>Sin documento activo</h3>
-          <p>Abre una escena o nota para consultar sus versiones anteriores.</p>
+          <h3>{t('history.noActiveDocument')}</h3>
+          <p>{t('history.noActiveDocumentHint')}</p>
         </div>
       </Modal>
     )
@@ -71,7 +73,7 @@ export function SnapshotsDialog() {
       const snapshot = await window.novelcraft.createSnapshot(project.id, node.id)
       await load()
       setSelectedId(snapshot.id)
-      pushToast('Versión guardada en el historial.', 'success')
+      pushToast(t('history.versionSaved'), 'success')
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error')
     } finally {
@@ -84,7 +86,7 @@ export function SnapshotsDialog() {
       await window.novelcraft.deleteSnapshot(project.id, node.id, snapshot.id)
       setSnapshots((current) => current.filter((item) => item.id !== snapshot.id))
       if (selectedId === snapshot.id) setSelectedId('')
-      pushToast('Versión eliminada.', 'info')
+      pushToast(t('history.versionDeleted'), 'info')
     } catch (error) {
       pushToast(error instanceof Error ? error.message : String(error), 'error')
     }
@@ -93,7 +95,7 @@ export function SnapshotsDialog() {
   const restoreSnapshot = (snapshot: SnapshotInfo): void => {
     updateNode(node.id, { content: snapshot.content })
     setOpen(false)
-    pushToast(`Versión del ${formatDateTime(snapshot.createdAt)} restaurada.`, 'success')
+    pushToast(t('history.versionRestored').replace('{date}', formatDateTime(snapshot.createdAt)), 'success')
   }
 
   return (
@@ -103,20 +105,20 @@ export function SnapshotsDialog() {
         onClose={() => setOpen(false)}
         size="xl"
         className="history-modal"
-        eyebrow="Versiones"
+        eyebrow={t('history.versions')}
         title={node.title}
-        subtitle="Cada guardado con cambios relevantes crea una instantánea de esta escena."
+        subtitle={t('history.snapshotSubtitle')}
         footer={
           <>
             <button className="btn" onClick={() => void load()} disabled={loading}>
               {loading ? <Loader2 size={13} style={{ animation: 'spin 800ms linear infinite' }} /> : <History size={13} />}
-              Actualizar
+              {t('history.refresh')}
             </button>
             <span className="grow" />
-            <button className="btn" onClick={() => setOpen(false)}>Cerrar</button>
+            <button className="btn" onClick={() => setOpen(false)}>{t('history.close')}</button>
             <button className="btn btn-primary" onClick={() => void createManual()} disabled={creating}>
               {creating ? <Loader2 size={13} style={{ animation: 'spin 800ms linear infinite' }} /> : <Plus size={13} />}
-              Guardar versión actual
+              {t('history.saveCurrent')}
             </button>
           </>
         }
@@ -125,20 +127,20 @@ export function SnapshotsDialog() {
           <aside className="history-list-panel">
             <div className="history-list-head">
               <FileClock size={13} />
-              <span>{snapshots.length} {snapshots.length === 1 ? 'versión' : 'versiones'}</span>
+              <span>{snapshots.length} {t(snapshots.length === 1 ? 'history.versionOne' : 'history.versionMany')}</span>
               <span className="grow" />
-              <span className="faint">{formatNumber(node.wordCount)} palabras ahora</span>
+              <span className="faint">{formatNumber(node.wordCount)} {t('history.wordsNow')}</span>
             </div>
             <div className="history-list">
               {loading && !snapshots.length && (
-                <div className="history-loading"><Loader2 size={18} style={{ animation: 'spin 800ms linear infinite' }} /><span>Cargando historial...</span></div>
+                <div className="history-loading"><Loader2 size={18} style={{ animation: 'spin 800ms linear infinite' }} /><span>{t('history.loading')}</span></div>
               )}
               {!loading && !snapshots.length && (
                 <div className="history-empty-list">
                   <Clock3 size={20} />
-                  <strong>Aún no hay versiones</strong>
-                  <p>Se crean automáticamente al guardar cambios en esta escena.</p>
-                  <button className="btn sm" onClick={() => void createManual()}>Guardar la primera</button>
+                  <strong>{t('history.noVersions')}</strong>
+                  <p>{t('history.noVersionsHint')}</p>
+                  <button className="btn sm" onClick={() => void createManual()}>{t('history.saveFirst')}</button>
                 </div>
               )}
               {snapshots.map((snapshot) => (
@@ -150,7 +152,7 @@ export function SnapshotsDialog() {
                   <span className="history-item-dot" />
                   <span className="history-item-main">
                     <span>{formatDateTime(snapshot.createdAt)}</span>
-                    <small>{formatNumber(snapshot.wordCount)} palabras</small>
+                    <small>{formatNumber(snapshot.wordCount)} {t('history.wordsNow')}</small>
                   </span>
                 </button>
               ))}
@@ -161,33 +163,33 @@ export function SnapshotsDialog() {
               <>
                 <div className="history-preview-head">
                   <div>
-                    <span className="card-eyebrow">Instantánea</span>
+                    <span className="card-eyebrow">{t('history.snapshot')}</span>
                     <strong>{formatDateTime(selected.createdAt)}</strong>
-                    <span>{formatNumber(selected.wordCount)} palabras</span>
+                    <span>{formatNumber(selected.wordCount)} {t('history.wordsNow')}</span>
                   </div>
                   <div className="row">
-                    <button className="icon-btn sm danger" title="Eliminar versión" onClick={() => setDeleting(selected)}>
+                    <button className="icon-btn sm danger" title={t('history.deleteVersion')} onClick={() => setDeleting(selected)}>
                       <Trash2 size={14} />
                     </button>
                     <button className="btn sm" onClick={() => setRestoring(selected)}>
                       <RotateCcw size={12} />
-                      Restaurar
+                      {t('history.restore')}
                     </button>
                   </div>
                 </div>
                 <div className="history-preview-content">
                   {stripHtml(selected.content)
                     ? stripHtml(selected.content).split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
-                    : <p className="faint">Esta versión estaba vacía.</p>}
+                    : <p className="faint">{t('history.emptyVersion')}</p>}
                 </div>
                 <div className="history-compare-note">
-                  Restaurar reemplazará el texto actual de la escena. La versión actual seguirá disponible si vuelves a guardar.
+                  {t('history.compareNote')}
                 </div>
               </>
             ) : (
               <div className="history-no-selection">
                 <History size={23} />
-                <p>Selecciona una versión para leerla y restaurarla.</p>
+                <p>{t('history.selectVersion')}</p>
               </div>
             )}
           </section>
@@ -199,9 +201,9 @@ export function SnapshotsDialog() {
         onConfirm={() => {
           if (restoring) restoreSnapshot(restoring)
         }}
-        title="Restaurar versión"
-        message={`Se reemplazará el texto actual de «${node.title}» por la versión del ${restoring ? formatDateTime(restoring.createdAt) : ''}.`}
-        confirmLabel="Restaurar"
+        title={t('history.restoreTitle')}
+        message={t('history.restoreMessage').replace('{title}', node.title).replace('{date}', restoring ? formatDateTime(restoring.createdAt) : '')}
+        confirmLabel={t('history.restore')}
       />
       <ConfirmDialog
         open={Boolean(deleting)}
@@ -209,9 +211,9 @@ export function SnapshotsDialog() {
         onConfirm={() => {
           if (deleting) void removeSnapshot(deleting)
         }}
-        title="Eliminar versión"
-        message="Esta instantánea se borrará del historial de forma permanente."
-        confirmLabel="Eliminar"
+        title={t('history.deleteVersion')}
+        message={t('history.deleteVersionMessage')}
+        confirmLabel={t('history.delete')}
         danger
       />
     </>

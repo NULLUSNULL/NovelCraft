@@ -19,6 +19,7 @@ import {
   getStatusLabel
 } from '@shared/project'
 import { useAppStore } from '../store/useAppStore'
+import { useT } from '../i18n'
 import { AiAssistant } from './AiAssistant'
 import { ColorPicker, Field, MultiSelect, TagInput } from './ui/Form'
 import { Switch } from './ui/Modal'
@@ -36,6 +37,7 @@ function InspectorSection({ title, children, icon }: { title: string; children: 
 }
 
 function SceneInspector({ node }: { node: DocumentNode }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const updateNode = useAppStore((state) => state.updateNode)
   const selectDocument = useAppStore((state) => state.selectDocument)
@@ -68,8 +70,8 @@ function SceneInspector({ node }: { node: DocumentNode }) {
 
   return (
     <div className="inspector-scroll">
-      <InspectorSection title="Metadatos de escena" icon={<FileText size={13} />}>
-        <Field label="Estado">
+      <InspectorSection title={t('inspector.sceneMetadata')} icon={<FileText size={13} />}>
+        <Field label={t('inspector.status')}>
           <div className="status-pills">
             {(['idea', 'outline', 'draft', 'revised', 'final'] as const).map((status) => (
               <button
@@ -83,94 +85,94 @@ function SceneInspector({ node }: { node: DocumentNode }) {
             ))}
           </div>
         </Field>
-        <Field label="Resumen">
+        <Field label={t('inspector.summary')}>
           <textarea
             className="textarea sm"
             value={node.summary}
             onChange={(event) => updateNode(node.id, { summary: event.target.value })}
-            placeholder="Qué ocurre y qué cambia en esta escena..."
+            placeholder={t('inspector.sceneSummaryPlaceholder')}
             rows={3}
           />
         </Field>
-        <Field label="Capítulo">
+        <Field label={t('inspector.chapterLabel')}>
           <button className="inspector-chapter-link" onClick={() => chapter && selectDocument(chapter.id)}>
             <BookOpen size={12} />
-            <span>{chapter?.title || 'Sin capítulo'}</span>
+            <span>{chapter?.title || t('inspector.noChapter')}</span>
             <ArrowRight size={12} />
           </button>
         </Field>
       </InspectorSection>
 
-      <InspectorSection title="Vínculos" icon={<Sparkles size={13} />}>
-        <Field label="Punto de vista">
+      <InspectorSection title={t('inspector.links')} icon={<Sparkles size={13} />}>
+        <Field label={t('inspector.pov')}>
           <MultiSelect
             options={characterOptions}
             value={node.pov ? [node.pov] : []}
             onChange={(next) => updateNode(node.id, { pov: next[0] || '' })}
-            placeholder="Sin POV asignado"
+            placeholder={t('inspector.noPov')}
             compact
           />
         </Field>
-        <Field label="Ubicación">
+        <Field label={t('inspector.location')}>
           <MultiSelect
             options={locationOptions}
             value={node.locationId ? [node.locationId] : []}
             onChange={(next) => updateNode(node.id, { locationId: next[0] || '' })}
-            placeholder="Sin ubicación"
+            placeholder={t('inspector.noLocation')}
             compact
           />
         </Field>
-        <Field label="Personajes">
+        <Field label={t('inspector.characters')}>
           <MultiSelect
             options={characterOptions}
             value={node.characterIds}
             onChange={(characterIds) => updateNode(node.id, { characterIds })}
-            placeholder="Añadir personajes"
+            placeholder={t('inspector.addCharacters')}
             compact
           />
         </Field>
-        <Field label="Tramas">
+        <Field label={t('inspector.plots')}>
           <MultiSelect
             options={plotOptions}
             value={node.plotIds}
             onChange={(plotIds) => updateNode(node.id, { plotIds })}
-            placeholder="Vincular tramas"
+            placeholder={t('inspector.linkPlots')}
             compact
           />
         </Field>
-        <Field label="Ítems">
+        <Field label={t('inspector.items')}>
           <MultiSelect
             options={itemOptions}
             value={node.itemIds}
             onChange={(itemIds) => updateNode(node.id, { itemIds })}
-            placeholder="Vincular ítems"
+            placeholder={t('inspector.linkItems')}
             compact
           />
         </Field>
       </InspectorSection>
 
-      <InspectorSection title="Tensión dramática" icon={<Target size={13} />}>
-        <Field label="Objetivo de la escena">
-          <textarea className="textarea sm" value={node.goal} onChange={(event) => updateNode(node.id, { goal: event.target.value })} rows={2} placeholder="Qué busca el personaje" />
+      <InspectorSection title={t('inspector.dramaticTension')} icon={<Target size={13} />}>
+        <Field label={t('inspector.sceneGoal')}>
+          <textarea className="textarea sm" value={node.goal} onChange={(event) => updateNode(node.id, { goal: event.target.value })} rows={2} placeholder={t('inspector.sceneGoalPlaceholder')} />
         </Field>
-        <Field label="Conflicto">
-          <textarea className="textarea sm" value={node.conflict} onChange={(event) => updateNode(node.id, { conflict: event.target.value })} rows={2} placeholder="Qué se opone" />
+        <Field label={t('inspector.conflict')}>
+          <textarea className="textarea sm" value={node.conflict} onChange={(event) => updateNode(node.id, { conflict: event.target.value })} rows={2} placeholder={t('inspector.conflictPlaceholder')} />
         </Field>
-        <Field label="Resultado">
-          <textarea className="textarea sm" value={node.outcome} onChange={(event) => updateNode(node.id, { outcome: event.target.value })} rows={2} placeholder="Qué cambia al final" />
+        <Field label={t('inspector.outcome')}>
+          <textarea className="textarea sm" value={node.outcome} onChange={(event) => updateNode(node.id, { outcome: event.target.value })} rows={2} placeholder={t('inspector.outcomePlaceholder')} />
         </Field>
       </InspectorSection>
 
-      <InspectorSection title="Temporalidad" icon={<CalendarDays size={13} />}>
+      <InspectorSection title={t('inspector.temporality')} icon={<CalendarDays size={13} />}>
         <div className="field-row">
-          <Field label="Fecha">
+          <Field label={t('inspector.date')}>
             <input className="input sm" type="date" value={node.storyDate} onChange={(event) => updateNode(node.id, { storyDate: event.target.value })} />
           </Field>
-          <Field label="Hora">
+          <Field label={t('inspector.time')}>
             <input className="input sm" type="time" value={node.storyTime} onChange={(event) => updateNode(node.id, { storyTime: event.target.value })} />
           </Field>
         </div>
-        <Field label="Objetivo de palabras" hint={node.wordGoal > 0 ? `${formatNumber(node.wordCount)} de ${formatNumber(node.wordGoal)} palabras` : 'Sin objetivo'}>
+        <Field label={t('inspector.wordGoal')} hint={node.wordGoal > 0 ? `${formatNumber(node.wordCount)} ${t('editor.view.ofGoal')} ${formatNumber(node.wordGoal)} ${t('common.words')}` : t('inspector.noGoal')}>
           <input
             className="input sm"
             type="number"
@@ -178,12 +180,12 @@ function SceneInspector({ node }: { node: DocumentNode }) {
             step={100}
             value={node.wordGoal || ''}
             onChange={(event) => updateNode(node.id, { wordGoal: Number(event.target.value) || 0 })}
-            placeholder="Ej. 1200"
+            placeholder={t('inspector.wordGoalPlaceholder')}
           />
         </Field>
       </InspectorSection>
 
-      <InspectorSection title="Etiquetas">
+      <InspectorSection title={t('inspector.tags')}>
         <TagInput value={node.tags} onChange={(tags) => updateNode(node.id, { tags })} />
       </InspectorSection>
     </div>
@@ -191,6 +193,7 @@ function SceneInspector({ node }: { node: DocumentNode }) {
 }
 
 function ChapterInspector({ node }: { node: DocumentNode }) {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const updateNode = useAppStore((state) => state.updateNode)
   const selectDocument = useAppStore((state) => state.selectDocument)
@@ -199,52 +202,52 @@ function ChapterInspector({ node }: { node: DocumentNode }) {
   const words = scenes.reduce((total, scene) => total + scene.wordCount, 0)
   return (
     <div className="inspector-scroll">
-      <InspectorSection title="Capítulo" icon={<BookOpen size={13} />}>
-        <Field label="Tipo de sección" hint="Determina cómo se numera al publicar">
+      <InspectorSection title={t('inspector.chapter')} icon={<BookOpen size={13} />}>
+        <Field label={t('inspector.sectionType')} hint={t('inspector.sectionTypeHint')}>
           <select
             className="input"
             value={getChapterKind(node)}
             onChange={(event) => updateNode(node.id, { chapterKind: event.target.value as ChapterKind })}
           >
-            <option value="chapter">Capítulo (numerado)</option>
-            <option value="prologue">Prólogo (sin numerar)</option>
-            <option value="epilogue">Epílogo (sin numerar)</option>
-            <option value="special">Sección especial (sin numerar)</option>
+            <option value="chapter">{t('inspector.sectionType.chapter')}</option>
+            <option value="prologue">{t('inspector.sectionType.prologue')}</option>
+            <option value="epilogue">{t('inspector.sectionType.epilogue')}</option>
+            <option value="special">{t('inspector.sectionType.special')}</option>
           </select>
         </Field>
-        <Field label="Resumen">
+        <Field label={t('inspector.summary')}>
           <textarea
             className="textarea sm"
             value={node.summary}
             onChange={(event) => updateNode(node.id, { summary: event.target.value })}
             rows={4}
-            placeholder="Objetivo del capítulo, arco de tensión..."
+            placeholder={t('inspector.chapterSummaryPlaceholder')}
           />
         </Field>
         <div className="inspector-stat-grid">
           <div>
             <span>{scenes.length}</span>
-            <small>escenas</small>
+            <small>{t('common.scenes')}</small>
           </div>
           <div>
             <span>{formatNumber(words)}</span>
-            <small>palabras</small>
+            <small>{t('common.words')}</small>
           </div>
         </div>
       </InspectorSection>
-      <InspectorSection title="Escenas">
+      <InspectorSection title={t('inspector.scenes')}>
         <div className="inspector-scene-list">
           {scenes.map((scene, index) => (
             <button key={scene.id} onClick={() => selectDocument(scene.id)}>
               <span className="inspector-scene-index">{index + 1}</span>
               <span className="grow">
                 <span className="inspector-scene-title">{scene.title}</span>
-                <span className="inspector-scene-meta">{scene.status} · {formatNumber(scene.wordCount)} palabras</span>
+                <span className="inspector-scene-meta">{scene.status} · {formatNumber(scene.wordCount)} {t('common.words')}</span>
               </span>
               <ArrowRight size={12} />
             </button>
           ))}
-          {!scenes.length && <p className="form-empty-text">Sin escenas. Añade la primera desde la vista del capítulo.</p>}
+          {!scenes.length && <p className="form-empty-text">{t('inspector.noScenes')}</p>}
         </div>
       </InspectorSection>
     </div>
@@ -252,36 +255,37 @@ function ChapterInspector({ node }: { node: DocumentNode }) {
 }
 
 function NoteInspector({ node }: { node: DocumentNode }) {
+  const t = useT()
   const updateNode = useAppStore((state) => state.updateNode)
   return (
     <div className="inspector-scroll">
-      <InspectorSection title="Nota de investigación" icon={<NotebookPen size={13} />}>
-        <Field label="Resumen">
-          <textarea className="textarea sm" value={node.summary} onChange={(event) => updateNode(node.id, { summary: event.target.value })} rows={3} placeholder="Idea principal de esta nota..." />
+      <InspectorSection title={t('inspector.researchNote')} icon={<NotebookPen size={13} />}>
+        <Field label={t('inspector.summary')}>
+          <textarea className="textarea sm" value={node.summary} onChange={(event) => updateNode(node.id, { summary: event.target.value })} rows={3} placeholder={t('inspector.noteSummaryPlaceholder')} />
         </Field>
         <div className="setting-row" style={{ padding: '10px 0' }}>
           <div className="setting-info">
-            <div className="setting-title">Fijar nota</div>
-            <div className="setting-desc">Mantén esta nota visible en tu espacio de trabajo.</div>
+            <div className="setting-title">{t('inspector.pinNote')}</div>
+            <div className="setting-desc">{t('inspector.pinNoteDesc')}</div>
           </div>
           <Switch checked={node.pinned} onChange={(pinned) => updateNode(node.id, { pinned })} />
         </div>
-        <Field label="Color">
+        <Field label={t('inspector.color')}>
           <ColorPicker value={node.noteColor} onChange={(noteColor) => updateNode(node.id, { noteColor })} />
         </Field>
-        <Field label="Etiquetas">
+        <Field label={t('inspector.tags')}>
           <TagInput value={node.tags} onChange={(tags) => updateNode(node.id, { tags })} />
         </Field>
       </InspectorSection>
-      <InspectorSection title="Actividad">
+      <InspectorSection title={t('inspector.activity')}>
         <div className="inspector-timeline">
           <div>
             <span />
-            <p>Creada el {new Date(node.createdAt).toLocaleDateString('es-ES')}</p>
+            <p>{t('inspector.createdOn')} {new Date(node.createdAt).toLocaleDateString('es-ES')}</p>
           </div>
           <div>
             <span />
-            <p>Última edición {new Date(node.updatedAt).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+            <p>{t('inspector.lastEdit')} {new Date(node.updatedAt).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
           </div>
         </div>
       </InspectorSection>
@@ -290,6 +294,7 @@ function NoteInspector({ node }: { node: DocumentNode }) {
 }
 
 export function Inspector() {
+  const t = useT()
   const project = useAppStore((state) => state.project)
   const view = useAppStore((state) => state.view)
   const selectedDocumentId = useAppStore((state) => state.selectedDocumentId)
@@ -301,11 +306,11 @@ export function Inspector() {
   const activeTab = isWrite ? inspectorTab : 'ai'
 
   const title = useMemo(() => {
-    if (!node) return 'Inspector'
-    if (node.type === 'chapter') return 'Capítulo'
-    if (node.type === 'note') return 'Nota'
-    return 'Escena'
-  }, [node])
+    if (!node) return t('inspector.title')
+    if (node.type === 'chapter') return t('inspector.chapter')
+    if (node.type === 'note') return t('inspector.note')
+    return t('inspector.scene')
+  }, [node, t])
 
   return (
     <aside className="inspector">
@@ -318,7 +323,7 @@ export function Inspector() {
             </button>
             <button className={activeTab === 'ai' ? 'active' : ''} onClick={() => setInspectorTab('ai')}>
               <Sparkles size={12} />
-              Asistente
+              {t('inspector.assistant')}
             </button>
           </div>
         ) : (
@@ -326,10 +331,10 @@ export function Inspector() {
             <span className="ai-orb small">
               <Sparkles size={12} />
             </span>
-            Asistente IA
+            {t('inspector.aiAssistant')}
           </div>
         )}
-        <button className="icon-btn sm" onClick={() => setInspectorOpen(false)} title="Cerrar panel">
+        <button className="icon-btn sm" onClick={() => setInspectorOpen(false)} title={t('inspector.closePanel')}>
           <X size={14} />
         </button>
       </div>
@@ -342,8 +347,8 @@ export function Inspector() {
             <div className="empty-icon" style={{ width: 45, height: 45, borderRadius: 13, marginBottom: 10 }}>
               <UserRound size={19} />
             </div>
-            <h3>Sin documento activo</h3>
-            <p>Selecciona una escena, capítulo o nota para editar sus metadatos.</p>
+            <h3>{t('inspector.noDocument')}</h3>
+            <p>{t('inspector.noDocumentHint')}</p>
           </div>
         </div>
       ) : node.type === 'scene' ? (

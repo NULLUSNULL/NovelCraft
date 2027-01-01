@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { EpubChapter, EpubExportData, ExportResult, ManuscriptExportPayload } from '../shared/types'
+import type { EpubChapter, EpubExportData, ExportResult, ManuscriptExportPayload, PrintOptions } from '../shared/types'
 
 function safeFileName(value: string): string {
   return value.replace(/[^\p{L}\p{N}\-_ ]/gu, '').trim() || 'manuscrito'
@@ -116,11 +116,26 @@ function buildEpub(title: string, coverImage: string | undefined, data: EpubExpo
       `<item id="cover-image" href="cover.${image.extension}" media-type="${image.mediaType}" properties="cover-image"/>`
     )
   }
+  const frontMatter = data.frontMatter || []
+  type Entry = { id: string; title: string; section?: { title: string; body: string } }
+  const entries: Entry[] = []
+  frontMatter
+    .filter((section) => section.placement !== 'back')
+    .forEach((section, index) => {
+      entries.push({ id: `front-${index + 1}`, title: section.title, section })
+    })
   chapters.forEach((chapter, index) => {
-    const id = `chapter-${index + 1}`
-    navItems.push(`<li><a href="${id}.xhtml">${xmlEscape(chapter.title)}</a></li>`)
-    manifest.push(`<item id="${id}" href="${id}.xhtml" media-type="application/xhtml+xml"/>`)
-    spine.push(`<itemref idref="${id}"/>`)
+    entries.push({ id: `chapter-${index + 1}`, title: chapter.title })
+  })
+  frontMatter
+    .filter((section) => section.placement === 'back')
+    .forEach((section, index) => {
+      entries.push({ id: `back-${index + 1}`, title: section.title, section })
+    })
+  entries.forEach((entry) => {
+    navItems.push(`<li><a href="${entry.id}.xhtml">${xmlEscape(entry.title)}</a></li>`)
+    manifest.push(`<item id="${entry.id}" href="${entry.id}.xhtml" media-type="application/xhtml+xml"/>`)
+    spine.push(`<itemref idref="${entry.id}"/>`)
   })
 
   const cover = image
@@ -129,11 +144,12 @@ function buildEpub(title: string, coverImage: string | undefined, data: EpubExpo
   const titleBlock = data.includeTitlePage
     ? `<h1>${xmlEscape(title)}</h1>${
         data.author ? `<p class="author">${xmlEscape(data.author)}</p>` : ''
-      }${data.genre ? `<p class="genre">${xmlEscape(data.genre)}</p>` : ''}<div class="rule"></div><p class="mark">NovelCraft</p>`
+      }${data.genre ? `<p class="genre">${xmlEscape(data.genre)}</p>` : ''}<div class="rule"></div>`
     : ''
+  const synopsisLabel = language.startsWith('en') ? 'Synopsis' : 'Sinopsis'
   const synopsis =
     data.includeTitlePage && data.synopsis.trim()
-      ? `<section class="synopsis"><h2>Sinopsis</h2><p>${xmlEscape(data.synopsis).replace(/\n/g, '<br/>')}</p></section>`
+      ? `<section class="synopsis"><h2>${synopsisLabel}</h2><p>${xmlEscape(data.synopsis).replace(/\n/g, '<br/>')}</p></section>`
       : ''
   const titlePage = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -142,11 +158,12 @@ function buildEpub(title: string, coverImage: string | undefined, data: EpubExpo
 <body><section epub:type="titlepage" class="titlepage">${cover}${titleBlock}</section>${synopsis}</body>
 </html>`
 
+  const tocLabel = language.startsWith('en') ? 'Contents' : 'Contenido'
   const nav = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${language}" lang="${language}">
-<head><meta charset="utf-8"/><title>Contenido</title><link rel="stylesheet" href="style.css"/></head>
-<body><nav epub:type="toc" id="toc"><h1>Contenido</h1><ol>${navItems.join('')}</ol></nav></body>
+<head><meta charset="utf-8"/><title>${tocLabel}</title><link rel="stylesheet" href="style.css"/></head>
+<body><nav epub:type="toc" id="toc"><h1>${tocLabel}</h1><ol>${navItems.join('')}</ol></nav></body>
 </html>`
 
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
@@ -176,12 +193,15 @@ h1 { font-size: 2em; margin: 0 0 1em; }
 h2 { font-size: 1.5em; margin: 1.4em 0 0.7em; }
 p { margin: 0 0 0.65em; text-align: justify; }
 .titlepage { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; page-break-after: always; }
-.cover-wrap { margin-bottom: 2em; }
-.cover-wrap img { max-width: 100%; max-height: 70vh; border-radius: 4px; }
+.cover-wrap { margin: 0 0 2em; padding: 0; }
+.cover-wrap img { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; }
 .titlepage .author { font-size: 1.1em; letter-spacing: 0.04em; color: #4d463d; text-align: center; }
 .titlepage .genre { font-family: sans-serif; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.16em; color: #8d7d68; text-align: center; }
 .titlepage .rule { width: 2.5em; height: 1px; background: #b9905d; margin: 1.8em 0; }
 .titlepage .mark { font-family: sans-serif; font-size: 0.65em; letter-spacing: 0.2em; text-transform: uppercase; color: #a89a88; text-align: center; }
+.frontmatter { page-break-after: always; padding-top: 18vh; text-align: center; }
+.frontmatter h2 { font-family: sans-serif; font-size: 0.75em; letter-spacing: 0.26em; text-transform: uppercase; color: #a2835b; margin-bottom: 1.6em; }
+.frontmatter p { font-style: italic; font-size: 1.05em; line-height: 1.9; text-align: center; }
 .synopsis { page-break-after: always; }
 .synopsis p { font-style: italic; }
 .scene-separator { text-align: center; letter-spacing: 0.6em; color: #9c8f7e; }
@@ -204,6 +224,32 @@ img { max-width: 100%; height: auto; }
   zip.addFile('OEBPS/nav.xhtml', Buffer.from(nav, 'utf8'))
   zip.addFile('OEBPS/style.css', Buffer.from(style, 'utf8'))
   if (showTitlePage) zip.addFile('OEBPS/titlepage.xhtml', Buffer.from(titlePage, 'utf8'))
+  const showSectionLabels = data.sectionLabels !== false
+  const sectionTitle = (section: { title: string; kind?: string }): string => {
+    if (language.startsWith('en') && section.kind) {
+      const english: Record<string, string> = {
+        dedication: 'Dedication',
+        epigraph: 'Epigraph',
+        acknowledgments: 'Acknowledgements',
+        authorNote: "Author's note",
+        aboutAuthor: 'About the author'
+      }
+      if (english[section.kind]) return english[section.kind]
+    }
+    return section.title
+  }
+  const writeSection = (id: string, section: { title: string; body: string; kind?: string }): void => {
+    const document = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${language}" lang="${language}">
+<head><meta charset="utf-8"/><title>${xmlEscape(sectionTitle(section))}</title><link rel="stylesheet" href="style.css"/></head>
+<body><section epub:type="frontmatter" class="frontmatter">${showSectionLabels ? `<h2>${xmlEscape(sectionTitle(section))}</h2>` : ''}<p>${xmlEscape(section.body).replace(/\n/g, '<br/>')}</p></section></body>
+</html>`
+    zip.addFile(`OEBPS/${id}.xhtml`, Buffer.from(document, 'utf8'))
+  }
+  frontMatter
+    .filter((section) => section.placement !== 'back')
+    .forEach((section, index) => writeSection(`front-${index + 1}`, section))
   if (image) zip.addFile(`OEBPS/cover.${image.extension}`, image.data)
   chapters.forEach((chapter, index) => {
     const id = `chapter-${index + 1}`
@@ -215,10 +261,13 @@ img { max-width: 100%; height: auto; }
 </html>`
     zip.addFile(`OEBPS/${id}.xhtml`, Buffer.from(document, 'utf8'))
   })
+  frontMatter
+    .filter((section) => section.placement === 'back')
+    .forEach((section, index) => writeSection(`back-${index + 1}`, section))
   return zip.toBuffer()
 }
 
-async function renderPdf(html: string): Promise<Buffer> {
+async function renderPdf(html: string, print?: PrintOptions): Promise<Buffer> {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'novelcraft-pdf-'))
   const tempFile = path.join(tempDir, 'manuscrito.html')
   await fs.writeFile(tempFile, html, 'utf8')
@@ -235,12 +284,61 @@ async function renderPdf(html: string): Promise<Buffer> {
   })
   try {
     await printWindow.loadFile(tempFile)
+    const margins = print?.margin === 'narrow'
+      ? { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 }
+      : print?.margin === 'wide'
+        ? { top: 1, bottom: 1, left: 1, right: 1 }
+        : { top: 0.7, bottom: 0.7, left: 0.75, right: 0.75 }
     return await printWindow.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: true,
-      pageSize: 'A4',
-      margins: { top: 0.7, bottom: 0.7, left: 0.75, right: 0.75 }
+      pageSize: print?.pageSize || 'A4',
+      margins,
+      displayHeaderFooter: Boolean(print?.pageNumbers),
+      headerTemplate: '<span></span>',
+      footerTemplate: print?.pageNumbers
+        ? '<div style="width:100%;font-size:8px;color:#666;text-align:center;"><span class="pageNumber"></span></div>'
+        : '<span></span>'
     })
+  } finally {
+    printWindow.destroy()
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+  }
+}
+
+
+export async function printManuscript(html: string, print?: PrintOptions): Promise<boolean> {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'novelcraft-print-'))
+  const tempFile = path.join(tempDir, 'manuscrito.html')
+  await fs.writeFile(tempFile, html, 'utf8')
+  const printWindow = new BrowserWindow({
+    show: true,
+    width: 900,
+    height: 1200,
+    title: 'Imprimir manuscrito',
+    webPreferences: {
+      sandbox: true,
+      javascript: false,
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  })
+  try {
+    await printWindow.loadFile(tempFile)
+    await new Promise<void>((resolve) => {
+      printWindow.webContents.print(
+        {
+          silent: false,
+          printBackground: true,
+          pageSize: print?.pageSize || 'A4'
+        },
+        () => resolve()
+      )
+      printWindow.webContents.once('did-finish-load', () => resolve())
+    })
+    return true
+  } catch {
+    return false
   } finally {
     printWindow.destroy()
     await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
@@ -280,7 +378,7 @@ export async function exportManuscript(payload: ManuscriptExportPayload): Promis
     const buffer = buildEpub(payload.title, payload.coverImage, payload.epub)
     await fs.writeFile(target, buffer)
   } else if (payload.format === 'pdf') {
-    const buffer = await renderPdf(payload.html)
+    const buffer = await renderPdf(payload.html, payload.print)
     await fs.writeFile(target, buffer)
   } else if (payload.format === 'html') {
     await fs.writeFile(target, payload.html, 'utf8')
