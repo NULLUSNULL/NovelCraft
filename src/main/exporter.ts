@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { EpubChapter, EpubExportData, ExportResult, ManuscriptExportPayload } from '../shared/types'
+import type { EpubChapter, EpubExportData, ExportResult, ManuscriptExportPayload, PrintOptions } from '../shared/types'
 
 function safeFileName(value: string): string {
   return value.replace(/[^\p{L}\p{N}\-_ ]/gu, '').trim() || 'manuscrito'
@@ -267,7 +267,7 @@ img { max-width: 100%; height: auto; }
   return zip.toBuffer()
 }
 
-async function renderPdf(html: string): Promise<Buffer> {
+async function renderPdf(html: string, print?: PrintOptions): Promise<Buffer> {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'novelcraft-pdf-'))
   const tempFile = path.join(tempDir, 'manuscrito.html')
   await fs.writeFile(tempFile, html, 'utf8')
@@ -284,12 +284,61 @@ async function renderPdf(html: string): Promise<Buffer> {
   })
   try {
     await printWindow.loadFile(tempFile)
+    const margins = print?.margin === 'narrow'
+      ? { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 }
+      : print?.margin === 'wide'
+        ? { top: 1, bottom: 1, left: 1, right: 1 }
+        : { top: 0.7, bottom: 0.7, left: 0.75, right: 0.75 }
     return await printWindow.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: true,
-      pageSize: 'A4',
-      margins: { top: 0.7, bottom: 0.7, left: 0.75, right: 0.75 }
+      pageSize: print?.pageSize || 'A4',
+      margins,
+      displayHeaderFooter: Boolean(print?.pageNumbers),
+      headerTemplate: '<span></span>',
+      footerTemplate: print?.pageNumbers
+        ? '<div style="width:100%;font-size:8px;color:#666;text-align:center;"><span class="pageNumber"></span></div>'
+        : '<span></span>'
     })
+  } finally {
+    printWindow.destroy()
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+  }
+}
+
+
+export async function printManuscript(html: string, print?: PrintOptions): Promise<boolean> {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'novelcraft-print-'))
+  const tempFile = path.join(tempDir, 'manuscrito.html')
+  await fs.writeFile(tempFile, html, 'utf8')
+  const printWindow = new BrowserWindow({
+    show: true,
+    width: 900,
+    height: 1200,
+    title: 'Imprimir manuscrito',
+    webPreferences: {
+      sandbox: true,
+      javascript: false,
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  })
+  try {
+    await printWindow.loadFile(tempFile)
+    await new Promise<void>((resolve) => {
+      printWindow.webContents.print(
+        {
+          silent: false,
+          printBackground: true,
+          pageSize: print?.pageSize || 'A4'
+        },
+        () => resolve()
+      )
+      printWindow.webContents.once('did-finish-load', () => resolve())
+    })
+    return true
+  } catch {
+    return false
   } finally {
     printWindow.destroy()
     await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
@@ -329,7 +378,7 @@ export async function exportManuscript(payload: ManuscriptExportPayload): Promis
     const buffer = buildEpub(payload.title, payload.coverImage, payload.epub)
     await fs.writeFile(target, buffer)
   } else if (payload.format === 'pdf') {
-    const buffer = await renderPdf(payload.html)
+    const buffer = await renderPdf(payload.html, payload.print)
     await fs.writeFile(target, buffer)
   } else if (payload.format === 'html') {
     await fs.writeFile(target, payload.html, 'utf8')

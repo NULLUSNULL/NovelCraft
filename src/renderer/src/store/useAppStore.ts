@@ -80,6 +80,7 @@ interface AppState {
   tourRequested: boolean
   settingsTabRequest: string | null
   libraryRequest: 'new' | 'import' | null
+  publishCoverPage: boolean
   saveStatus: SaveStatus
   saveError: string
   savedAt: string
@@ -116,6 +117,7 @@ interface AppState {
   setTourRequested: (open: boolean) => void
   setSettingsTabRequest: (tab: string | null) => void
   setLibraryRequest: (request: 'new' | 'import' | null) => void
+  setPublishCoverPage: (value: boolean) => void
   toggleChapter: (id: ID) => void
   mutateProject: (mutator: (draft: Draft<Project>) => void) => void
   updateNode: (id: ID, patch: Partial<DocumentNode>) => void
@@ -254,6 +256,7 @@ export const useAppStore = create<AppState>()(
     tourRequested: false,
     settingsTabRequest: null,
     libraryRequest: null,
+    publishCoverPage: true,
     saveStatus: 'idle',
     saveError: '',
     savedAt: '',
@@ -533,6 +536,7 @@ export const useAppStore = create<AppState>()(
     setTourRequested: (open) => set((state) => void (state.tourRequested = open)),
     setSettingsTabRequest: (tab) => set((state) => void (state.settingsTabRequest = tab)),
     setLibraryRequest: (request) => set((state) => void (state.libraryRequest = request)),
+    setPublishCoverPage: (value) => set((state) => void (state.publishCoverPage = value)),
     setTrashOpen: (open) => {
       if (open) {
         const project = get().project

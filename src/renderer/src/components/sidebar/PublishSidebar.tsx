@@ -14,22 +14,17 @@ import { useT } from '../../i18n'
 import { CoverUpload } from '../ui/Form'
 
 function placementValue(section?: BookSection): string {
-  const placement = section?.placement
-  if (!placement) return 'front'
-  if (placement.at === 'back') return 'back'
-  if (placement.at === 'afterChapter') return `after:${placement.chapterId}`
-  return 'front'
+  return section?.placement?.at === 'back' ? 'back' : 'front'
 }
 
 function parsePlacement(value: string): BookSectionPlacement {
-  if (value === 'back') return { at: 'back' }
-  if (value.startsWith('after:')) return { at: 'afterChapter', chapterId: value.slice(6) }
-  return { at: 'front' }
+  return value === 'back' ? { at: 'back' } : { at: 'front' }
 }
 
 export function PublishSidebar() {  const t = useT()
   const project = useAppStore((state) => state.project)
   const updateProjectMeta = useAppStore((state) => state.updateProjectMeta)
+  const coverPage = useAppStore((state) => state.publishCoverPage)
   if (!project) return null
 
   const sections = project.bookSections || []
@@ -88,7 +83,7 @@ export function PublishSidebar() {  const t = useT()
             <span>{project.genre}</span>
           </div>
         </div>
-        {project.coverImage && (
+        {project.coverImage && coverPage && (
           <div className="publish-cover-frame">
             <div className="sidebar-section-label">{t('publish.sidebar.coverFrame')}</div>
             <div className="cover-frame-row">
@@ -192,20 +187,29 @@ export function PublishSidebar() {  const t = useT()
                   value={section?.body || ''}
                   onChange={(event) => updateSection(kind, { body: event.target.value })}
                 />
-                <select
-                  className="select sm publish-section-placement"
-                  value={placementValue(section)}
-                  onChange={(event) => updateSection(kind, { placement: parsePlacement(event.target.value) })}
-                  disabled={!section?.enabled}
-                >
-                  <option value="front">{t('publish.sidebar.placementFront')}</option>
-                  {chapters.map((chapter, index) => (
-                    <option key={chapter.id} value={`after:${chapter.id}`}>
-                      {t('publish.sidebar.placementAfter')} {index + 1}: {chapter.title}
-                    </option>
-                  ))}
-                  <option value="back">{t('publish.sidebar.placementBack')}</option>
-                </select>
+                <div className="publish-section-order">
+                  <select
+                    className="select sm publish-section-placement"
+                    value={placementValue(section)}
+                    onChange={(event) => updateSection(kind, { placement: parsePlacement(event.target.value) })}
+                    disabled={!section?.enabled}
+                  >
+                    <option value="front">{t('publish.sidebar.placementFront')}</option>
+                    <option value="back">{t('publish.sidebar.placementBack')}</option>
+                  </select>
+                  <input
+                    className="input sm publish-section-order-input"
+                    type="number"
+                    min={0}
+                    step={1}
+                    title={t('publish.sidebar.sectionOrder')}
+                    aria-label={t('publish.sidebar.sectionOrder')}
+                    placeholder={t('publish.sidebar.sectionOrder')}
+                    value={section?.order ?? ''}
+                    onChange={(event) => updateSection(kind, { order: event.target.value === '' ? undefined : Number(event.target.value) })}
+                    disabled={!section?.enabled}
+                  />
+                </div>
               </div>
             )
           })}

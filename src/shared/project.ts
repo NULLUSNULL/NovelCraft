@@ -215,26 +215,16 @@ export function getSectionPlacement(section: BookSection): BookSectionPlacement 
 
 export interface PlacedBookSections {
   front: BookSection[]
-  afterChapter: Record<string, BookSection[]>
   back: BookSection[]
 }
 
-export function placeBookSections(sections: BookSection[], chapterIds: string[]): PlacedBookSections {
-  const placed: PlacedBookSections = { front: [], afterChapter: {}, back: [] }
-  for (const section of sections) {
+export function placeBookSections(sections: BookSection[]): PlacedBookSections {
+  const placed: PlacedBookSections = { front: [], back: [] }
+  const sorted = [...sections].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  for (const section of sorted) {
     const placement = getSectionPlacement(section)
-    if (placement.at === 'back') {
-      placed.back.push(section)
-    } else if (placement.at === 'afterChapter') {
-      if (!chapterIds.includes(placement.chapterId)) {
-        placed.front.push(section)
-        continue
-      }
-      const list = placed.afterChapter[placement.chapterId] || (placed.afterChapter[placement.chapterId] = [])
-      list.push(section)
-    } else {
-      placed.front.push(section)
-    }
+    if (placement.at === 'back') placed.back.push(section)
+    else placed.front.push(section)
   }
   return placed
 }

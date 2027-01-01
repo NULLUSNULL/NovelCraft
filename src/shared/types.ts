@@ -181,7 +181,6 @@ export type BookSectionKind =
 export type BookSectionPlacement =
   | { at: 'front' }
   | { at: 'back' }
-  | { at: 'afterChapter'; chapterId: ID }
 
 export interface BookSection {
   id: ID
@@ -190,6 +189,7 @@ export interface BookSection {
   body: string
   enabled: boolean
   placement?: BookSectionPlacement
+  order?: number
 }
 
 export type CoverFit = 'cover' | 'contain' | 'fill'
@@ -413,6 +413,15 @@ export interface EpubExportData {
   chapters: EpubChapter[]
 }
 
+export interface PrintOptions {
+  pageSize: 'A4' | 'A5' | 'Letter'
+  margin: 'narrow' | 'normal' | 'wide'
+  lineHeight: number
+  fontSize: number
+  indent: boolean
+  pageNumbers: boolean
+}
+
 export interface ManuscriptExportPayload {
   html: string
   markdown: string
@@ -420,6 +429,7 @@ export interface ManuscriptExportPayload {
   coverImage?: string
   format: ManuscriptFormat
   epub?: EpubExportData
+  print?: PrintOptions
   outputPath?: string
 }
 
@@ -450,6 +460,7 @@ export interface NovelCraftApi {
   cancelAi: (requestId: string) => Promise<void>
   onAiStream: (callback: (event: AiStreamEvent) => void) => () => void
   exportManuscript: (payload: ManuscriptExportPayload) => Promise<ExportResult>
+  printManuscript: (payload: { html: string; print?: PrintOptions }) => Promise<{ printed: boolean }>
   minimizeWindow: () => Promise<void>
   setUiScale: (factor: number) => void
   maximizeWindow: () => Promise<boolean>

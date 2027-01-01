@@ -13,7 +13,7 @@ import {
   Sparkles
 } from 'lucide-react'
 import TurndownService from 'turndown'
-import type { BookSection, CoverFrame, DocumentNode, ManuscriptFormat } from '@shared/types'
+import type { BookSection, CoverFrame, DocumentNode, ManuscriptFormat, PrintOptions } from '@shared/types'
 import {
   countWords,
   getChapterHeadings,
@@ -191,19 +191,17 @@ function buildPrintHtml(
   options: CompileOptions,
   bookSections: BookSection[] = [],
   coverFrame?: CoverFrame | null,
-  lang: 'es' | 'en' = 'es'
+  lang: 'es' | 'en' = 'es',
+  print?: PrintOptions
 ): string {
-  const coverPage =
+  const coverPageHtml =
     options.coverPage && coverImage
       ? `<section class="cover-page"><img class="cover-page-image" style="${coverImageStyle(coverFrame)}" src="${coverImage.replace(/"/g, '&quot;')}" alt="Portada"></section>`
       : ''
   const titlePage = options.titlePage
     ? `<section class="title-page"><p class="title-kicker">${lang === 'en' ? 'Novel' : 'Novela'}</p><h1>${escapeHtml(projectTitle)}</h1><p class="title-author">${escapeHtml(author || '')}</p><p class="title-genre">${escapeHtml(genre)}</p><div class="title-rule"></div></section>`
     : ''
-  const placed = placeBookSections(
-    options.sections ? bookSections : [],
-    chapters.map((entry) => entry.chapter.id)
-  )
+  const placed = placeBookSections(options.sections ? bookSections : [])
   const withLabel = (section: BookSection): string => sectionHtml(section, options.sectionLabels, lang)
   const sectionsHtml = placed.front.map(withLabel).join('')
   const backSectionsHtml = placed.back.map(withLabel).join('')
@@ -225,8 +223,7 @@ function buildPrintHtml(
           return `${separator}${sceneTitle}<div class="scene-content">${sanitizeContent(scene.content)}</div>`
         })
         .join('')
-      const afterSections = (placed.afterChapter[chapter.id] || []).map(withLabel).join('')
-      return `<section class="chapter">${chapterHeading}${sceneHtml}</section>${afterSections}`
+      return `<section class="chapter">${chapterHeading}${sceneHtml}</section>`
     })
     .join('')
   return `<!doctype html>
@@ -235,10 +232,10 @@ function buildPrintHtml(
 <meta charset="utf-8">
 <title>${escapeHtml(projectTitle)}</title>
 <style>
-@page { size: A4; margin: 22mm 24mm 24mm 24mm; }
+@page { size: ${print?.pageSize || 'A4'}; margin: ${print?.margin === 'narrow' ? '14mm 16mm 16mm 16mm' : print?.margin === 'wide' ? '30mm 32mm 32mm 32mm' : '22mm 24mm 24mm 24mm'}; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; color: #1e1b17; }
-body { font-family: Georgia, 'Times New Roman', serif; font-size: 11.5pt; line-height: 1.75; }
+body { font-family: Georgia, 'Times New Roman', serif; font-size: ${print?.fontSize || 11.5}pt; line-height: ${print?.lineHeight || 1.75}; }
 .cover-page { height: 100vh; width: 100%; margin: 0; padding: 0; overflow: hidden; page-break-after: always; break-after: page; }
 .cover-page-image { display: block; width: 100%; height: 100vh; margin: 0; }
 .book-section { page-break-before: always; padding-top: 22vh; text-align: center; max-width: 78%; margin: 0 auto; }
@@ -260,7 +257,7 @@ body { font-family: Georgia, 'Times New Roman', serif; font-size: 11.5pt; line-h
 .chapter-number { font-family: Helvetica, Arial, sans-serif; font-size: 8pt; letter-spacing: .24em; text-transform: uppercase; color: #a2835b; margin-bottom: 9pt; }
 .chapter-heading h2 { font-size: 24pt; font-weight: normal; letter-spacing: -.015em; margin: 0; }
 .scene-title { font-size: 13pt; font-weight: normal; font-style: italic; text-align: center; margin: 22pt 0 14pt; color: #5c5348; }
-.scene-content p { margin: 0 0 0.2em; text-indent: 1.5em; text-align: justify; orphans: 3; widows: 3; }
+.scene-content p { margin: 0 0 0.2em; text-indent: ${print?.indent === false ? '0' : '1.5em'}; text-align: justify; orphans: 3; widows: 3; }
 .scene-content p:first-child { text-indent: 0; }
 .scene-content p:first-child::first-letter { font-size: 2.3em; float: left; line-height: .85; padding-right: .08em; padding-top: .08em; }
 .scene-content h1, .scene-content h2, .scene-content h3 { font-weight: normal; margin: 1.2em 0 .5em; text-align: left; }
@@ -272,7 +269,7 @@ body { font-family: Georgia, 'Times New Roman', serif; font-size: 11.5pt; line-h
 </style>
 </head>
 <body>
-${coverPage}
+${coverPageHtml}
 ${titlePage}
 ${sectionsHtml}
 ${synopsisBlock}
@@ -295,6 +292,8 @@ export function PublishView() {
   const project = useAppStore((state) => state.project)
   const lang: 'es' | 'en' = (project?.language || '').toLowerCase().startsWith('en') ? 'en' : 'es'
   const pushToast = useAppStore((state) => state.pushToast)
+  const coverPage = useAppStore((state) => state.publishCoverPage)
+  const setCoverPage = useAppStore((state) => state.setPublishCoverPage)
   const [options, setOptions] = useState<CompileOptions>({
     coverPage: true,
     titlePage: true,
@@ -308,10 +307,19 @@ export function PublishView() {
   })
   const [previewMode, setPreviewMode] = useState<'page' | 'markdown'>('page')
   const [exporting, setExporting] = useState('')
+  const [print, setPrint] = useState<PrintOptions>({
+    pageSize: 'A4',
+    margin: 'normal',
+    lineHeight: 1.75,
+    fontSize: 11.5,
+    indent: true,
+    pageNumbers: true
+  })
+  const effectiveOptions = { ...options, coverPage }
 
   const compiled = useMemo(() => {
     if (!project)
-      return { chapters: [], words: 0, scenes: 0, markdown: '', html: '', epubChapters: [], previewHeadings: [], bookSections: [], placed: { front: [], afterChapter: {}, back: [] } }
+      return { chapters: [], words: 0, scenes: 0, markdown: '', html: '', epubChapters: [], previewHeadings: [], bookSections: [], placed: { front: [], back: [] } }
     const chapters = getManuscriptChapters(project)
       .map((chapter) => ({
         chapter,
@@ -332,26 +340,42 @@ export function PublishView() {
       project.synopsis,
       project.coverImage || '',
       chapters,
-      options,
+      effectiveOptions,
       bookSections,
       project.coverFrame,
-      lang
+      lang,
+      print
     )
     const epubChapters = buildEpubChapters(chapters, options, lang)
     const previewHeadings = getChapterHeadings(chapters.map((entry) => entry.chapter), lang)
-    const placed = placeBookSections(
-      bookSections,
-      chapters.map((entry) => entry.chapter.id)
-    )
+    const placed = placeBookSections(bookSections)
     return { chapters, words, scenes: sceneCount, markdown, html, epubChapters, previewHeadings, bookSections, placed }
-  }, [project, options, lang])
+  }, [project, options, lang, coverPage, print])
 
   if (!project) return null
   const allScenes = getManuscriptScenes(project)
   const finalScenes = allScenes.filter((scene) => scene.status === 'final')
   const pages = Math.max(1, Math.ceil(compiled.words / 300))
 
-  const toggle = (key: keyof CompileOptions): void => setOptions((current) => ({ ...current, [key]: !current[key] }))
+  const toggle = (key: keyof CompileOptions): void => {
+    if (key === 'coverPage') {
+      setCoverPage(!coverPage)
+      return
+    }
+    setOptions((current) => ({ ...current, [key]: !current[key] }))
+  }
+
+  const printBook = async (): Promise<void> => {
+    setExporting('print')
+    try {
+      const result = await window.novelcraft.printManuscript({ html: compiled.html, print })
+      if (result.printed) pushToast(t('publish.toast.printed'), 'success')
+    } catch (error) {
+      pushToast(error instanceof Error ? error.message : String(error), 'error')
+    } finally {
+      setExporting('')
+    }
+  }
 
   const exportBook = async (format: ManuscriptFormat): Promise<void> => {
     setExporting(format)
@@ -362,6 +386,7 @@ export function PublishView() {
         title: project.title,
         coverImage: project.coverImage,
         format,
+        print,
         epub: {
           author: project.author,
           genre: project.genre,
@@ -409,7 +434,7 @@ export function PublishView() {
             <h3>{t('publish.content')}</h3>
             <div className="publish-toggle-row">
               <div><strong>{t('publish.coverImage')}</strong><span>{project.coverImage ? t('publish.coverImageOn') : t('publish.coverImageOff')}</span></div>
-              <Switch checked={options.coverPage} onChange={() => toggle('coverPage')} />
+              <Switch checked={coverPage} onChange={() => toggle('coverPage')} />
             </div>
             <div className="publish-toggle-row">
               <div><strong>{t('publish.titlePage')}</strong><span>{t('publish.titlePageDesc')}</span></div>
@@ -442,6 +467,44 @@ export function PublishView() {
             <div className="publish-toggle-row">
               <div><strong>{t('publish.finalOnly')}</strong><span>{finalScenes.length} {t('publish.of')} {allScenes.length} {t('publish.markedFinal')}</span></div>
               <Switch checked={options.finalOnly} onChange={() => toggle('finalOnly')} />
+            </div>
+          </div>
+
+          <div className="publish-option-group">
+            <h3>{t('publish.printOptions')}</h3>
+            <div className="print-option-row">
+              <label>{t('publish.print.pageSize')}</label>
+              <select className="select sm" value={print.pageSize} onChange={(event) => setPrint((current) => ({ ...current, pageSize: event.target.value as PrintOptions['pageSize'] }))}>
+                <option value="A4">A4</option>
+                <option value="A5">A5</option>
+                <option value="Letter">Letter</option>
+              </select>
+            </div>
+            <div className="print-option-row">
+              <label>{t('publish.print.margin')}</label>
+              <select className="select sm" value={print.margin} onChange={(event) => setPrint((current) => ({ ...current, margin: event.target.value as PrintOptions['margin'] }))}>
+                <option value="narrow">{t('publish.print.marginNarrow')}</option>
+                <option value="normal">{t('publish.print.marginNormal')}</option>
+                <option value="wide">{t('publish.print.marginWide')}</option>
+              </select>
+            </div>
+            <div className="print-option-row">
+              <label>{t('publish.print.fontSize')}</label>
+              <input type="range" min={9} max={14} step={0.5} value={print.fontSize} onChange={(event) => setPrint((current) => ({ ...current, fontSize: Number(event.target.value) }))} />
+              <span className="cover-frame-value">{print.fontSize}pt</span>
+            </div>
+            <div className="print-option-row">
+              <label>{t('publish.print.lineHeight')}</label>
+              <input type="range" min={1.4} max={2.2} step={0.05} value={print.lineHeight} onChange={(event) => setPrint((current) => ({ ...current, lineHeight: Number(event.target.value) }))} />
+              <span className="cover-frame-value">{print.lineHeight.toFixed(2)}</span>
+            </div>
+            <div className="publish-toggle-row">
+              <div><strong>{t('publish.print.indent')}</strong><span>{t('publish.print.indentDesc')}</span></div>
+              <Switch checked={print.indent} onChange={() => setPrint((current) => ({ ...current, indent: !current.indent }))} />
+            </div>
+            <div className="publish-toggle-row">
+              <div><strong>{t('publish.print.pageNumbers')}</strong><span>{t('publish.print.pageNumbersDesc')}</span></div>
+              <Switch checked={print.pageNumbers} onChange={() => setPrint((current) => ({ ...current, pageNumbers: !current.pageNumbers }))} />
             </div>
           </div>
 
@@ -497,14 +560,28 @@ export function PublishView() {
               </button>
             </div>
             <div className="publish-preview-meta">
-              <Printer size={12} />
-              A4 · ~{pages} {t('publish.pages')}
+              <span>
+                <Printer size={12} style={{ verticalAlign: -1, marginRight: 4 }} />
+                {print.pageSize} · ~{pages} {t('publish.pages')}
+              </span>
+              <button className="btn sm" onClick={printBook} disabled={exporting === 'print'}>
+                <Printer size={12} />
+                {t('publish.printButton')}
+              </button>
             </div>
           </div>
           <div className="publish-preview-scroll">
             {previewMode === 'page' ? (
-              <div className="publish-paper">
-                {options.coverPage && project.coverImage && (
+              <div
+                className="publish-paper"
+                style={{
+                  fontSize: `${print.fontSize}px`,
+                  lineHeight: print.lineHeight,
+                  padding: print.margin === 'narrow' ? '40px 42px 48px' : print.margin === 'wide' ? '72px 76px 84px' : '55px 58px 68px',
+                  width: print.pageSize === 'A5' ? 'min(100%, 520px)' : print.pageSize === 'Letter' ? 'min(100%, 660px)' : 'min(100%, 645px)'
+                }}
+              >
+                {effectiveOptions.coverPage && project.coverImage && (
                   <div className="preview-cover-page">
                     <img
                       src={project.coverImage}
@@ -546,13 +623,12 @@ export function PublishView() {
                       <div className="preview-scene" key={scene.id}>
                         {options.sceneSeparators && <div className="preview-scene-sep">⁂</div>}
                         {options.sceneTitles && <h3>{scene.title}</h3>}
-                        <div className="preview-scene-content" dangerouslySetInnerHTML={{ __html: sanitizeContent(scene.content) }} />
+                        <div
+                          className={`preview-scene-content ${print.indent ? '' : 'no-indent'}`}
+                          dangerouslySetInnerHTML={{ __html: sanitizeContent(scene.content) }}
+                        />
                       </div>
                     ))}
-                    {options.sections &&
-                      (compiled.placed.afterChapter[chapter.id] || []).map((section) => (
-                        <PreviewSection section={section} key={section.id} showLabel={options.sectionLabels} lang={lang} />
-                      ))}
                   </div>
                   )
                 })}
