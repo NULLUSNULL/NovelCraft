@@ -21,12 +21,14 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       es: [
         'NovelCraft es un estudio literario completo para planificar, escribir y publicar novelas. Reúne en una sola aplicación el manuscrito, la biblia de la historia (códex), el tablero de tramas y las herramientas de exportación.',
         'Tus datos son tuyos: cada proyecto se guarda como archivos abiertos dentro de tu carpeta de documentos (NovelCraft), sin cuenta, sin nube obligatoria y sin formatos propietarios. Puedes copiar un proyecto a otro equipo simplemente moviendo su carpeta.',
-        'La inteligencia artificial es opcional y configurable: puedes trabajar con modelos locales (Ollama, LM Studio) sin enviar nada a internet, o conectar proveedores en la nube si lo prefieres.'
+        'La inteligencia artificial es opcional y configurable: puedes trabajar con modelos locales (Ollama, LM Studio) sin enviar nada a internet, o conectar proveedores en la nube si lo prefieres.',
+        'La interfaz está disponible en español e inglés: cámbiala en Ajustes → General → Idioma y toda la app (incluida la publicación) se traduce al instante.'
       ],
       en: [
         'NovelCraft is a complete literary studio for planning, writing and publishing novels. It brings together your manuscript, your story bible (codex), the plot board and the export tools in a single application.',
         'Your data is yours: every project is stored as open files inside your documents folder (NovelCraft), with no account, no forced cloud and no proprietary formats. You can move a project to another computer just by copying its folder.',
-        'Artificial intelligence is optional and configurable: work with local models (Ollama, LM Studio) without sending anything to the internet, or connect cloud providers if you prefer.'
+        'Artificial intelligence is optional and configurable: work with local models (Ollama, LM Studio) without sending anything to the internet, or connect cloud providers if you prefer.',
+        'The interface is available in Spanish and English: switch it in Settings → General → Language and the whole app (including publication) translates instantly.'
       ]
     },
     tips: {
@@ -250,23 +252,31 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     body: {
       es: [
         'La vista Publicar convierte el manuscrito en un archivo listo para leer, imprimir o distribuir: PDF, HTML, Markdown, TXT o EPUB.',
-        'Para el EPUB puedes incluir portada (imagen del proyecto) y página de título con autor/a, género y sinopsis; el idioma del libro se toma del propio proyecto.',
-        'La exportación respeta la estructura del árbol: cada capítulo y escena se convierte en secciones del libro final.'
+        'En "Contenido" eliges qué entra en el libro: imagen de portada, página de título, secciones, sinopsis, títulos de capítulo y escena, separadores y si solo se incluyen las escenas marcadas como finales.',
+        'La portada se muestra a página completa y se puede encuadrar en la barra lateral (modo rellenar, ajustar o estirar, zoom y desplazamiento). El panel de encuadre solo aparece cuando "Imagen de portada" está activado.',
+        'Las secciones del libro (dedicatoria, epígrafe, agradecimientos, nota del autor y sobre el autor) se colocan al inicio o al final del libro, nunca entre capítulos. Cada una tiene un campo "Orden" para decidir su posición dentro de su grupo y un interruptor "Rótulos de sección" para mostrar u ocultar su título.',
+        'Las "Opciones de impresión" (tamaño de página A4/A5/Letter, márgenes, cuerpo de letra, interlineado, sangría y números de página) se reflejan al instante en la vista previa y se aplican al PDF y al HTML. El botón "Imprimir" abre el diálogo de impresión del sistema con el libro ya compuesto.',
+        'La exportación respeta la estructura del árbol: cada capítulo y escena se convierte en secciones del libro final. El idioma del proyecto decide los rótulos y títulos de la publicación (Novela/Novel, Capítulo/Chapter, Sinopsis/Synopsis...).'
       ],
       en: [
         'The Publish view turns the manuscript into a file ready to read, print or distribute: PDF, HTML, Markdown, TXT or EPUB.',
-        'For EPUB you can include a cover (the project image) and a title page with author, genre and synopsis; the book language comes from the project itself.',
-        'Exporting respects the tree structure: every chapter and scene becomes a section of the final book.'
+        'Under "Content" you choose what goes into the book: cover image, title page, sections, synopsis, chapter and scene titles, separators and whether only scenes marked as final are included.',
+        'The cover is shown full bleed and can be framed in the sidebar (fill, fit or stretch mode, zoom and offset). The framing panel only appears when "Cover image" is on.',
+        'Book sections (dedication, epigraph, acknowledgements, author note and about the author) go at the start or the end of the book, never between chapters. Each one has an "Order" field to decide its position within its group and a "Section labels" switch to show or hide its title.',
+        'The "Print options" (page size A4/A5/Letter, margins, font size, line height, indent and page numbers) update the preview instantly and apply to the PDF and HTML. The "Print" button opens the system print dialog with the book already laid out.',
+        'Exporting respects the tree structure: every chapter and scene becomes a section of the final book. The project language decides the publication labels and titles (Novela/Novel, Capítulo/Chapter, Sinopsis/Synopsis...).'
       ]
     },
     tips: {
       es: [
         'Exporta a Markdown para versionar tu novela en Git o llevarla a otra herramienta.',
-        'El EPUB resultante se abre en lectores como Calibre o se sube directamente a tiendas digitales.'
+        'El EPUB resultante se abre en lectores como Calibre o se sube directamente a tiendas digitales.',
+        'Antes de exportar, cambia el tamaño de página a A5 en las opciones de impresión y comprueba en la vista previa cómo queda el texto.'
       ],
       en: [
         'Export to Markdown to version your novel in Git or take it to another tool.',
-        'The resulting EPUB opens in readers like Calibre or uploads straight to digital stores.'
+        'The resulting EPUB opens in readers like Calibre or uploads straight to digital stores.',
+        'Before exporting, switch the page size to A5 in the print options and check how the text looks in the preview.'
       ]
     }
   },
@@ -276,13 +286,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: { es: 'Ajustes de apariencia y comportamiento', en: 'Appearance and behaviour settings' },
     body: {
       es: [
-        'Ajustes (Ctrl + , o el botón del rail) se organiza en pestañas. En General eliges tema (oscuro, sepia, claro o sistema), color de énfasis, tamaño de la interfaz en porcentaje (80-150 %), si se reabre el último proyecto, el contador de palabras, las animaciones, los segundos de autoguardado y el idioma de la interfaz.',
+        'Ajustes (Ctrl + , o el botón del rail) se organiza en pestañas. En General eliges tema (oscuro, sepia, claro o sistema), color de énfasis, tamaño de la interfaz en porcentaje (80-150 %), si se reabre el último proyecto, el contador de palabras, las animaciones, los segundos de autoguardado y el idioma de la interfaz (español o inglés; cambia toda la app al instante).',
         'En Editor defines la experiencia de escritorio: fuente, tamaño, interlineado y ancho del papel, corrector y atenuación en modo concentración.',
         'Las pestañas de IA, Copias y Proveedores cubren el asistente, las copias de seguridad y la lista de proveedores con sus claves guardadas cifradas en el sistema.',
         'Todos los cambios se aplican al instante y se guardan solos; no hace falta ningún botón de guardar.'
       ],
       en: [
-        'Settings (Ctrl + , or the rail button) is organised in tabs. Under General you pick the theme (dark, sepia, light or system), accent color, interface size in percent (80-150 %), whether to reopen the last project, the word counter, animations, autosave seconds and the interface language.',
+        'Settings (Ctrl + , or the rail button) is organised in tabs. Under General you pick the theme (dark, sepia, light or system), accent color, interface size in percent (80-150 %), whether to reopen the last project, the word counter, animations, autosave seconds and the interface language (Spanish or English; the whole app switches instantly).',
         'Under Editor you shape the writing experience: font, size, line height and paper width, spellcheck and dimming in focus mode.',
         'The AI, Backups and Providers tabs cover the assistant, backups and the provider list with keys stored encrypted by the system.',
         'Every change applies at once and saves itself; there is no save button to press.'

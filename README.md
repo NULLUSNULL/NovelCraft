@@ -3,7 +3,7 @@
 > ✒️ **Un estudio literario completo para planificar, escribir y publicar novelas.**
 > Aplicación de escritorio multiplataforma (Windows, macOS y Linux) que funciona 100 % offline con tus archivos en tu disco.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-93b494) ![Electron](https://img.shields.io/badge/Electron-45-47848f) ![React](https://img.shields.io/badge/React-19-61dafb) ![Licencia](https://img.shields.io/badge/uso-privado-c9a86a)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.2.0-93b494) ![Electron](https://img.shields.io/badge/Electron-45-47848f) ![React](https://img.shields.io/badge/React-19-61dafb) ![Licencia](https://img.shields.io/badge/uso-privado-c9a86a)
 
 Si te gusta, ¡puedes apoyarme invitándome a un café!
 
@@ -22,7 +22,11 @@ Si te gusta, ¡puedes apoyarme invitándome a un café!
 - 🕸️ **Tablero de tramas** (React Flow) — tarjetas arrastrables con premisa, conflicto y resolución; conexiones tipadas entre tramas (causa, conflicto, convergencia, contrapunto).
 - 🕓 **Historial por escena** — instantáneas manuales y automáticas; restaura cualquier versión anterior en un clic.
 - 🛡️ **Copias de seguridad** — ZIPs manuales y automáticos por proyecto, copia opcional al salir y papelera con retención configurable.
-- 🚀 **Publicación** — exporta a PDF, EPUB, HTML, Markdown y TXT; portada y página de título incluidas.
+- 🚀 **Publicación** — exporta a PDF, EPUB, HTML, Markdown y TXT; portada a sangre con **encuadre** (ajuste, zoom y desplazamiento), página de título y sinopsis.
+- 📑 **Secciones del libro** — dedicatoria, epígrafe, agradecimientos, nota del autor y sobre el autor: se colocan **al inicio o al final** del libro, con orden configurable y rótulos opcionales.
+- 🖨️ **Opciones de impresión** — tamaño de página (A4/A5/Letter), márgenes, cuerpo de letra, interlineado, sangría y numeración, reflejadas en la vista previa y aplicadas al PDF/HTML, con botón **Imprimir** que abre el diálogo del sistema.
+- 🌐 **Interfaz en español e inglés** — todo el texto de la app (y de la publicación) cambia de idioma al instante desde *Ajustes → General → Idioma*.
+- ✨ **Splash de arranque** — pantalla de carga de 3,2 s al abrir la app.
 - ✨ **IA opcional** — proveedores locales (Ollama, LM Studio) o en la nube (OpenAI, Anthropic); acciones sobre la selección de texto; claves cifradas con `safeStorage`. La app funciona igual sin IA.
 - 🎨 **Temas y apariencia** — oscuro, sepia, claro y sistema; seis colores de énfasis (Salvia por defecto); **tamaño de la interfaz ajustable del 80 % al 150 %**.
 - ⌨️ **Paleta de comandos** (`Ctrl + K`) — cualquier acción de la app a dos teclas.
@@ -38,7 +42,7 @@ Si te gusta, ¡puedes apoyarme invitándome a un café!
 | ✍️ **Escribir**   | Manuscrito con árbol de capítulos/escenas/notas, inspector de metadatos y panel general. |
 | 👥 **Códex**      | La biblia de tu historia: personajes, lugares, objetos y sucesos conectados con las escenas. |
 | 🕸️ **Tramas**    | Tablero visual de hilos narrativos y sus conexiones.                                     |
-| 🚀 **Publicar**   | Compila el manuscrito a PDF, EPUB, HTML, MD o TXT.                                       |
+| 🚀 **Publicar**   | Compila el manuscrito a PDF, EPUB, HTML, MD o TXT, con vista previa de página, opciones de impresión y botón Imprimir. |
 
 ## ⌨️ Atajos de teclado
 
@@ -105,10 +109,10 @@ La configuración de `electron-builder` vive en el `package.json` (sección `bui
 - El icono de la ventana en tiempo de ejecución viaja en `extraResources` (`resources/icon.png`) y lo aplica el proceso principal.
 
 ```bash
-npm run package:win        # -> dist/NovelCraft Setup 1.1.0-x64.exe
-npm run package:win:arm64  # -> dist/NovelCraft Setup 1.1.0-arm64.exe
+npm run package:win        # -> dist/NovelCraft Setup 1.2.0-x64.exe
+npm run package:win:arm64  # -> dist/NovelCraft Setup 1.2.0-arm64.exe
 npm run package:win:all    # ambas arquitecturas
-npm run package:mac        # -> dist/NovelCraft-1.1.0-arm64.dmg
+npm run package:mac        # -> dist/NovelCraft-1.2.0-arm64.dmg
 npm run package:linux      # -> dist/*.AppImage y *.deb
 ```
 
@@ -125,10 +129,11 @@ NovelCraft/
 │  │   ├─ projects.ts          # CRUD de proyectos, backups, papelera
 │  │   ├─ settings.ts          # ajustes cifrados
 │  │   ├─ ai.ts                # proveedores de IA
-│  │   └─ exporter.ts          # exportación PDF/EPUB/HTML/MD/TXT
+│  │   └─ exporter.ts          # exportación PDF/EPUB/HTML/MD/TXT e impresión
 │  ├─ preload/                 # puente seguro window.novelcraft
 │  └─ renderer/
 │     ├─ App.tsx               # shell, vistas y modales
+│     ├─ i18n/                 # diccionarios español/inglés de la interfaz
 │     ├─ styles/globals.css    # temas y estilos
 │     ├─ components/
 │     │   ├─ help/             # guía de uso y tour de bienvenida
